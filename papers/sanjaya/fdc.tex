@@ -1,0 +1,802 @@
+  % !TeX program = lualatex
+  % !TeX encoding = UTF-8
+  \documentclass[a4paper,11pt]{ltjsarticle}
+  \usepackage{amsmath,amssymb,amsthm,mathtools}
+  \usepackage{lmodern}
+  \usepackage{booktabs,tabularx,array}
+  \usepackage{xcolor}
+  \usepackage[margin=25mm]{geometry}
+  \usepackage[unicode]{hyperref}
+  \hypersetup{pdftitle={五句否定計算論},pdfauthor={千葉将臣},
+    colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black}
+  \setlength{\emergencystretch}{3em}
+  \renewcommand{\arraystretch}{1.18}
+  \renewcommand{\abstractname}{要旨}
+  \renewcommand{\proofname}{証明}
+  \theoremstyle{definition}
+  \newtheorem{definition}{定義}[section]
+  \newtheorem{proposal}[definition]{構想}
+  \newtheorem{example}[definition]{例}
+  \theoremstyle{plain}
+  \newtheorem{proposition}[definition]{命題}
+  \theoremstyle{remark}
+  \newtheorem{remark}[definition]{注記}
+  \newcommand{\FDC}{\mathsf{FDC}}
+  \newcommand{\Up}{\operatorname{Up}}
+  \newcommand{\Val}{\operatorname{Val}}
+  \newcommand{\pos}{\operatorname{pos}}
+  \newcommand{\Gen}{\mathsf{Gen}}
+  \newcommand{\Allow}{\mathsf{Allow}}
+  \newcommand{\Block}{\mathsf{Block}}
+  \newcommand{\Run}{\mathsf{Run}}
+  \newcommand{\Diag}{\mathsf{Diag}}
+  \newcommand{\Cut}{\mathsf{Cut}}
+  \newcommand{\id}{\mathrm{id}}
+  \newcommand{\nh}{\mathord{\neg_H}}
+  \newcommand{\supp}[1]{\mathopen{[\![}#1\mathclose{]\!]}^{+}}
+
+  \title{五句否定計算論\\[0.3em]
+    {\large 四句入力とネルソン型否定による継続のブレーキ制御}\\[0.3em]
+    {\large Fivefold Denial Computation}}
+  \author{千葉将臣}
+  \date{2026年9月8日}
+
+  \begin{document}
+  \maketitle
+  \begin{abstract}
+  本稿は、四句的に展開された入力を計算の材料とし、ネルソン型の二種類の否定から得られる
+  五つの形式を継続の制御に用いる\textbf{五句否定計算論}
+  （Fivefold Denial Computation; FDC）を提案する。
+  中心的な主張は、計算の構成原理を、次の状態を生成する命令だけに求める必要はなく、
+  与えられた展開可能性をどの根拠で遮断するかにも求められる、ということである。
+  時間的進行を坂道に、構造的展開をその上の運動に、否定をブレーキに対応させ、
+  時間が進むことと、特定の継続が実現されることを分離する。
+
+  この構想に具体的な基盤を与えるため、有限文脈の上方集合から作る
+  ネルソン型の対構造を用い、肯定情報と反証情報を保持したまま
+  $\neg P,\neg\neg P,\sim P,\neg\sim P,\neg\neg\sim P$を評価する。
+  五形は肯定側の代表形として位置づけ、否定側まで含めた代数的同一性と区別する。
+  四句入力と五形の二十マトリクスを明示し、評価結果が実際に許容継続を変更する
+  遮断意味論を定義する。同じ三つの候補継続に対して五つの異なる許容集合が得られる例を構成し、
+  固定文脈での制御の合成、遮断の健全性、有限判定、および実行の包含関係を示す。
+  さらに、原子の対評価を自由に選べる場合、第一入力要求に対する五つの単独制御を
+  分離する候補群が存在するための必要十分条件が、現在の文脈の非極大性であることを証明する。
+  ブール状況では五形の支持関数が四種類に縮退することも示す。
+
+  本稿は、この有限文脈版を出発点として、構文の再帰的展開、動的な証拠更新、
+  継続の高階制御を備えた計算体系へ進む研究計画を提示する。
+  目標は、停止を新たな回答値として付加することなく、否定の遂行によって計算を制御し、
+  その作動から五句否定論理の判断規則を構築することである。
+
+  \medskip
+  \noindent\textbf{キーワード：} 五句否定計算論、サンジャヤ、ネルソン論理、強否定、
+  四句入力、継続制御、時間性、非実体化
+  \end{abstract}
+  \tableofcontents
+
+  \section{序論：否定を計算の作用として構成する}
+  \subsection{五句否定論理から計算論へ}
+  五句否定論理の構想\cite{fdl}は、無記・残余・外点を独立した装置として付加する以前に、
+  判断の差異と成立過程を扱うことを目指す。そのためには、拒否したという記録だけでなく、
+  拒否が何に作用し、どの展開を変えるかを構成する必要がある。
+  本稿はこの課題を、継続を対象とする計算論として引き受ける。
+
+  出発点は、四句を入力の展開形式とし、五つの否定形式をその展開に作用する制御として読むことである。
+  入力は計算の材料を供給し、制御は材料のどの使い方を実現させないかを規定する。
+  本稿では前者を「燃料」、後者を「ブレーキ」と呼ぶ。
+  燃料という語は、命題自体に物理的エネルギーがあるという意味ではなく、
+  後続の構文変換や判断に利用される構造を保持するという意味である。
+
+  \begin{proposal}[五句否定計算の構成原理]
+  四句的に展開された命題を入力として保持し、その候補継続に五つの否定形式を作用させる。
+  否定の成立を実行条件へ接続することによって、特殊な停止結果を生成する以前に
+  構造的展開を制御する。
+  \end{proposal}
+
+  \subsection{サンジャヤとネルソンを結ぶ研究上の問い}
+  『沙門果経』は、サンジャヤに帰せられる複数の否定的応答を伝えている\cite{dn2}。
+  本稿は、その応答を「何も答えなかった」という結果だけでなく、
+  問いが誘導する複数の展開への作用として再構成する。
+  歴史的な応答の読解と、以下で定義する現代の計算体系とを結ぶのは、
+  \emph{否定そのものが何を処理するか}という問いである。
+
+  ネルソン型の二重の否定構造は、この問いに数学的な手掛かりを与える。
+  強否定と弱い否定の関係は、単一の否定の言い換えではない\cite{gomez}。
+  本稿は二種類の否定を保持し、五形を制御条件へ変換する構成を与える。
+  五つのパーリ語応答と五形との個別対応は、この作動を踏まえて検討する課題とする。
+  複数の否定の用法を整理する参考として、W3Cの作業部会資料\cite{w3c}も参照した。
+  以下の五形の意味は、そこでの用語分類ではなく、本稿で明示する代数的な演算によって定める。
+
+  本稿の貢献は、五句という名称の宣言ではなく、
+  \emph{五形の代数的な由来、二十の制御箇所、実際の遮断規則、五形を区別する実行例}
+  を一つの構成として提示することにある。
+  以下の「定義」「命題」はこの構成について述べ、「構想」はその拡張方向を述べる。
+
+  \section{坂としての時間性と構造的展開}
+  \subsection{進行条件と制御対象}
+  坂道の自転車にとって、ブレーキは時間を止める装置ではなく、
+  時間の中で実現する運動を制約する装置である。
+  同じ区別を計算へ移すと、次の三つの役割が得られる。
+  \begin{center}
+  \begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  役割 & 本稿での位置づけ\\
+  \midrule
+  時間的進行 & 構造的な操作が現実に遂行される基底条件\\
+  展開可能性 & 入力・記憶・規則によって与えられる候補継続\\
+  否定的制御 & 候補継続のどれを実現させないかを定める作用\\
+  \bottomrule
+  \end{tabularx}
+  \end{center}
+  この三者の組を模式的に$\mathcal{C}=(\mathcal{T},\mathcal{S},\mathcal{B})$と書く。
+  これは数値の加算でも直和の定義でもなく、構成上の役割の分離である。
+
+  本稿は時間的進行を基底条件として採用する。
+  以下の遷移関係は、その進行の中で許容される構造を記述する。
+  履歴を$C_0,C_1,\ldots$と記述することと、その履歴が遂行されることは区別する。
+  同様に、許容継続が存在することと、その一つが実際に選択されることも区別する。
+  この分離により、否定の効果を時間一般の停止ではなく、指定された展開の遮断として追跡できる。
+
+  \subsection{制御による計算という立場}
+  候補を生成する側と、その候補を禁止する側を分けることで、
+  プログラムの指示を「この命令を実行せよ」から「この根拠ではこの継続へ進むな」へ移せる。
+  この立場には、離散事象系の監督制御という比較先がある\cite{ramadge}。
+  本稿で加えるのは、禁止の有無だけでなく、禁止を支える肯定情報・反証情報・
+  それぞれに対する否定の反復を、制御の内部構造として保持することである。
+
+  時間性だけで任意の構文変換が供給されるわけではない。
+  何が展開可能かは生成機構に、何を遮断するかは五形の制御に、
+  何が選択・遂行されるかは実行条件に分担させる。
+  この分担を明示することで、計算能力の由来を追跡する。
+
+  \section{基盤：有限文脈上のネルソン型対構造}
+  \label{sec:base}
+  \subsection{文脈の拡張と構成的な否定}
+  \begin{definition}[有限文脈フレーム]
+  非空の有限半順序集合$(W,\leq)$を文脈フレームとする。
+  $w\leq v$は、$v$が$w$での情報を保持する拡張文脈であることを表す。
+  $W$の上方集合の全体を$H=\Up(W)$とし、$0=\varnothing$, $1=W$と置く。
+  \end{definition}
+  文脈は論理的な情報拡張を表す。順序$\leq$を、物理的な時間の流れそのものとは同定しない。
+  現実の入力によってフレームや評価を更新する場合は、更新の規則を別に指定する。
+
+  $H$上で次の演算を用いる。
+  \begin{align}
+  A\wedge B&=A\cap B,& A\vee B&=A\cup B,\\
+  A\Rightarrow_H B
+  &=\{w\in W:\ \forall v\geq w,\ v\in A\Longrightarrow v\in B\},\label{eq:heyting}\\
+  \nh A&=A\Rightarrow_H 0
+  =\{w\in W:\ \uparrow w\cap A=\varnothing\}.\label{eq:pseudo}
+  \end{align}
+  これらは上方集合を与える。特に$C\cap A\subseteq B$と
+  $C\subseteq A\Rightarrow_H B$が同値であり、$H$はHeyting代数となる。
+  $w\notin A$は現在の不成立を表すが、$w\in\nh A$は拡張文脈のどこにも
+  $A$が成立しないことを表す。この二つを区別する。
+
+  \subsection{肯定情報と反証情報}
+  矛盾した情報も入力として保持するため、本稿は$N4_\bot$型の基盤を選ぶ。
+  ネルソン論理の$N3$と$N4$の相違、および対による表示は
+  \cite{survey}の第2節に整理されている。
+  ここでは必要な構造をすべて明示する。
+
+  \begin{definition}[対構造と式の評価]
+  $H\times H$上で次の演算を定める。
+  \begin{align}
+  (a,b)\wedge(c,d)&=(a\cap c,b\cup d),\\
+  (a,b)\vee(c,d)&=(a\cup c,b\cap d),\\
+  (a,b)\to(c,d)&=(a\Rightarrow_H c,a\cap d),\\
+  \sim(a,b)&=(b,a),&\bot&=(0,1),\label{eq:twist}\\
+  \neg(a,b)&=(a,b)\to\bot=(\nh a,a).\label{eq:weak}
+  \end{align}
+  原子$p$に任意の対$\Val(p)=(a_p,b_p)$を割り当て、構文
+  \[
+  P::=p\mid\bot\mid(P\wedge P)\mid(P\vee P)\mid(P\to P)\mid\sim P
+  \]
+  に沿って評価を拡張する。$\neg P$は$P\to\bot$の略記とする。
+  $\Val(P)=(a,b)$に対し、肯定支持を$\supp{P}=a$と書く。
+  \end{definition}
+
+  $a$は肯定を支持する文脈、$b$は明示的な反証を支持する文脈であり、
+  $a\cap b$が空であるとは要求しない。
+  これにより肯定と反証の共存を、直ちに任意の継続を許す理由にせず扱える。
+  例えば一文脈で$P=(1,1)$、別の原子$R=(0,0)$とすれば、
+  $P$と$\sim P$の肯定支持はともに全体だが、$R$の肯定支持は空である。
+  この構成では反証情報と、すべてを肯定することは別である。
+
+  \paragraph{標準構成との対応と弱い同値。}
+  上の対構造は、Heyting代数$H$上の標準的な有界full twist構成であり、
+  文献\cite{survey}第2.3節の表記では$Tw(H,H,H)$に当たる。
+  ここで$\to$は弱い含意であり、弱い双条件を
+  $X\leftrightarrow Y:=(X\to Y)\wedge(Y\to X)$と定める。
+  式の全域的成立は肯定支持が$1$であること、すなわち評価が指定値集合
+  $\{1\}\times H$に属することで判定し、対が$(1,0)$に等しいこととは区別する。
+  したがって、肯定側の同値
+  $(a,b)\mathrel{\Xi}(c,d)\Longleftrightarrow a=c$と、対全体の等号も異なる。
+  実際、$\Val(A)=(a,b)$、$\Val(B)=(c,d)$なら
+  \[
+  \Val\bigl(\sim(A\to B)\bigr)=(a\cap d,a\Rightarrow_H c),\qquad
+  \Val(A\wedge\sim B)=(a\cap d,b\cup c).
+  \]
+  両者の第二成分は異なり得るが、第一成分は一致するため、
+  公理$\sim(A\to B)\leftrightarrow(A\wedge\sim B)$の肯定支持は常に$1$となる。
+  この公理は弱い双条件として成立し、対全体の恒等式を要求しないので、
+  含意の定義に補正項を加える必要はない。
+  なお、$\Xi$は一般に強否定による置換を保たないため、以後も対の両成分を保持して演算する。
+
+  \subsection{五形の由来と観測の水準}
+  \begin{definition}[五つの否定形式]
+  式$P$に対し
+  \[
+  N_1P=\neg P,\quad N_2P=\neg\neg P,\quad N_3P=\sim P,
+  \quad N_4P=\neg\sim P,\quad N_5P=\neg\neg\sim P
+  \]
+  と定める。対応する肯定支持を$\beta_j(a,b)=\supp{N_jP}$とする。
+  \end{definition}
+  式\eqref{eq:twist}--\eqref{eq:weak}から、次の表を得る。
+  \begin{center}
+  \begin{tabularx}{\linewidth}{@{}cllX@{}}
+  \toprule
+  $j$ & 形式 & $\beta_j(a,b)$ & 制御証拠として検査する内容\\
+  \midrule
+  1 & $\neg P$ & $\nh a$ & 肯定側が拡張文脈で成立しない\\
+  2 & $\neg\neg P$ & $\nh\nh a$ & 肯定側の不成立を維持できない\\
+  3 & $\sim P$ & $b$ & 明示的な反証側が成立する\\
+  4 & $\neg\sim P$ & $\nh b$ & 反証側が拡張文脈で成立しない\\
+  5 & $\neg\neg\sim P$ & $\nh\nh b$ & 反証側の不成立を維持できない\\
+  \bottomrule
+  \end{tabularx}
+  \end{center}
+  例えば$w\in\nh\nh a$の条件は、
+  \begin{equation}
+  \forall v\geq w\ \exists u\geq v:\ u\in a
+  \label{eq:dense}
+  \end{equation}
+  である。これは$w\in a$とは異なる条件である。
+
+  \begin{proposition}[肯定側の六つの代表形]
+  本稿の対構造において、$P$に$\neg,\sim$を有限回適用した式の肯定支持は、
+  \[
+  a,\quad\nh a,\quad\nh\nh a,\quad b,\quad\nh b,\quad\nh\nh b
+  \]
+  のいずれかである。五形は、元の$P$の肯定支持$a$以外の五つの代表形式を与える。
+  \end{proposition}
+  \begin{proof}
+  $\nh\nh\nh a=\nh a$を用いると、評価される対は次の集合に含まれる。
+  \[
+  \mathcal{V}_{a,b}=\{(a,b),(b,a)\}
+  \cup\!\!\bigcup_{x\in\{a,b\}}
+  \{(\nh x,x),(\nh\nh x,\nh x),(\nh x,\nh\nh x),(x,\nh x)\}.
+  \]
+  この集合は、対の交換と$(u,v)\mapsto(\nh u,u)$で閉じている。
+  したがって否定語の長さについての帰納法で結論を得る。
+  \end{proof}
+  「代表形」とは支持の関数としての分類であり、個別の評価で六つがすべて異なるという意味ではない。
+  元の$P$も含めるのは、例えば$\sim\sim P$が$P$に戻るためである。
+
+  \begin{example}[肯定側で同じでも対は異なる]
+  $W=\{r<t\}$、$d=\{t\}$、$x=(d,0)$とする。このとき
+  \[
+  \neg x=(0,d),\qquad\neg\neg\neg x=(0,1).
+  \]
+  肯定支持はともに$0$だが、強否定を適用した後の肯定支持は$d$と$1$に分かれる。
+  したがって、否定の合成を行う途中で第一成分だけに縮約しない。
+  \end{example}
+  二種類の否定の相互関係に関する代数的研究\cite{gomez}や、
+  弱い同値と置換可能な同値の区別\cite{aguado}を踏まえ、
+  本稿では\emph{対のまま演算し、制御へ接続するときに肯定支持を読む}。
+  この順序が、五形を使いながら差異を早まって消去しないための基本方針である。
+
+  \section{四句入力と二十の制御マトリクス}
+  \label{sec:matrix}
+  \subsection{四つの入力要求}
+  \begin{definition}[四句的入力展開]
+  命題$P$に対して、添字付きの四つの入力内容を
+  \begin{align}
+  q_1(P)&=P,&q_2(P)&=\sim P,\\
+  q_3(P)&=P\wedge\sim P,&q_4(P)&=\neg(P\vee\sim P)
+  \label{eq:four}
+  \end{align}
+  と定める。$\mathsf{Q}(P)=((i,q_i(P)))_{i=1}^4$を四句入力パケットと呼ぶ。
+  \end{definition}
+  四つの要求は、それぞれ肯定、反証、両者の共存、両者の不成立を検討する。
+  第四要求は、現在どちらの証拠も見つかっていないことより強く、
+  双方の不成立を拡張文脈まで含めて要求する。
+  四要求は相互排他的な四値への分類ではなく、同じ構文$P$に向けた四つの検討方向である。
+  特に第三要求が支持される文脈では、第一・第二要求も支持される。
+
+  この定義では、入力側の反証には$\sim$を用いる。
+  弱い否定を用いた$\neg(P\wedge\neg P)$は、第四要求の代わりにならない。
+  実際、$P=(a,b)$なら$P\wedge\neg P=(0,a\cup b)$なので、
+  その弱い否定は$(1,0)$である。
+  本稿は「矛盾の否定」と「肯定・反証の双方の不成立」を区別して四句入力を組み立てる。
+
+  入力パケットは四つの式を含むが、式の大きさや計算中に保持する入力の数を固定しない。
+  生成機構は構文を読み、部分式を取り出し、別の式を生成して再び$\mathsf{Q}$へ渡せる。
+  四句入力は、この構文変換に供給される材料である。
+
+  \subsection{二十マトリクスの内容}
+  \begin{definition}[制御条件のマトリクス]
+  $i\in\{1,2,3,4\}$、$j\in\{1,2,3,4,5\}$について
+  \[
+  F_{ij}(P):=N_j(q_i(P)),\qquad
+  M_{ij}(P):=\supp{F_{ij}(P)}
+  \]
+  と置く。$(i,j)$を制御箇所の添字とする。
+  \end{definition}
+  $P=(a,b)$、$u=a\cup b$、$v=a\cap b$と書くと、入力の対は
+  \[
+  q_1(P)=(a,b),\quad q_2(P)=(b,a),\quad q_3(P)=(v,u),
+  \quad q_4(P)=(\nh u,u)
+  \]
+  であり、二十の支持条件は次の表になる。
+  \begin{center}
+  \begin{tabular}{@{}c cc cc c@{}}
+  \toprule
+  入力 & $N_1$ & $N_2$ & $N_3$ & $N_4$ & $N_5$\\
+  \midrule
+  $q_1$ & $\nh a$ & $\nh\nh a$ & $b$ & $\nh b$ & $\nh\nh b$\\
+  $q_2$ & $\nh b$ & $\nh\nh b$ & $a$ & $\nh a$ & $\nh\nh a$\\
+  $q_3$ & $\nh v$ & $\nh\nh v$ & $u$ & $\nh u$ & $\nh\nh u$\\
+  $q_4$ & $\nh\nh u$ & $\nh u$ & $u$ & $\nh u$ & $\nh\nh u$\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  この表は、二十という数が二十の独立した真理値を意味しないことも示す。
+  例えば$M_{12}=M_{25}$、$M_{33}=M_{43}$である。
+  それでも、どの入力要求に対してどの継続を制御するかは異なり得る。
+  本稿の二十マトリクスは、\emph{論理的な同一性も追跡できる、添字付きの制御インターフェース}
+  である。数学的な位相の数を表すものではない。
+
+  \section{有限文脈版FDCの操作的意味論}
+  \label{sec:operational}
+  \subsection{候補継続と制御プログラム}
+  \begin{definition}[構成と候補生成]
+  構成の集合を$\mathsf{Conf}$とし、要素$C$は入力式の作業列、記憶、
+  未実行の継続など、選んだ生成機構が必要とするデータを保持する。
+  生成機構$\Gen$は、各$C$に有限個の候補の集合$\Gen(C)$を割り当てる。
+  候補$e$は、識別子、入力式$P_e$、入力要求の添字$i_e$、
+  継続$k_e$を持つ。$k_e(C)$は次の構成であり、
+  候補に含まれる$k_e$は$C$上で定義されているとする。
+  \end{definition}
+  候補の列挙と実行を分ける。候補に現れたという理由だけでは$k_e(C)$へ進まない。
+  候補と式の対応は生成規則によって与えられ、入力式$P_e$は
+  $\mathsf{Q}(P_e)$の内容を用いる継続について検査する式である。
+  応用では、例えば「この入力からこの更新を採用する」という判断を原子または複合式で表せる。
+
+  \begin{definition}[制御プログラムと文脈状態]
+  制御プログラム$\Pi$は$(C,e)$に有効な様式の集合
+  $\Pi(C,e)\subseteq\{1,2,3,4,5\}$を割り当てる。
+  文脈状態$\theta=(W,\leq,\Val,w)$は、有限フレーム、その上の原子評価、
+  現在の文脈$w\in W$からなる。
+  \end{definition}
+  有限文脈版では$\Gen$と$\Pi$は計算可能とし、各回の有限フレームと評価を明示的な入力とする。
+  $\Pi$は、どの否定が成立するかを決める装置ではなく、
+  \emph{どの様式の成立を、この継続の遮断条件として採用するか}を指定するプログラムである。
+
+  \subsection{証拠の検査から継続の遮断へ}
+  \begin{definition}[遮断と許容]
+  文脈状態$\theta$を固定し、候補$e$について
+  \begin{align}
+  \Diag_\theta(C,e)
+    &=\{j\in\Pi(C,e):w\in M_{i_ej}(P_e)\},\\
+  \Block_\theta(C,e)&\ \Longleftrightarrow\ \Diag_\theta(C,e)\ne\varnothing,\\
+  \Allow_\theta(C)&=\{e\in\Gen(C):\neg\Block_\theta(C,e)\}
+  \label{eq:allow}
+  \end{align}
+  と定める。ここで$\neg\Block$は、有限計算の結果についてのメタ言語の否定である。
+  式言語の$\neg P$と同一の操作を表すものではない。
+  \end{definition}
+
+  構造的な実行規則は次である。
+  \begin{equation}
+  \frac{e\in\Gen(C)\qquad\Diag_\theta(C,e)=\varnothing}
+        {C\xrightarrow[\theta,\Pi]{e}k_e(C)}.
+  \label{eq:run}
+  \end{equation}
+  遮断された候補には、この実行規則を適用できない。
+  診断情報は単に保存されるのではなく、実行規則の前提を変更する。
+  継続はここでは未実行の次段階として扱い、選ばれた場合にだけ起動する。
+
+  \begin{proposition}[遮断の健全性と有限判定]
+  式\eqref{eq:run}による実行では、有効な制御条件$F_{i_ej}(P_e)$が現在の文脈で
+  肯定支持を持つ候補は実行されない。また、有限フレーム、有限個の候補、
+  計算可能な$\Pi$が与えられれば、許容集合は有限時間で計算できる。
+  \end{proposition}
+  \begin{proof}
+  前半は$w\in M_{i_ej}(P_e)$から$j\in\Diag_\theta(C,e)$となるためである。
+  後半は、原子の支持集合から式の構文木に沿って
+  式\eqref{eq:heyting}--\eqref{eq:weak}を計算し、
+  有限個の文脈と候補について所属を検査すればよい。
+  \end{proof}
+  この証拠検査には、現在所属していないというだけの検査と、
+  フレーム内の拡張すべてに対する検査との違いが組み込まれている。
+  無限の現実の未来を先読みするオラクルを仮定しているのではなく、
+  \emph{与えられた有限の文脈構造に対する証拠}を計算している。
+  原子評価が実際の対象をどのように表すかは、生成機構とともにモデルの入力仕様となる。
+
+  \subsection{論理的合成と遮断の合成}
+  固定した$C,\theta$において、候補集合$E\subseteq\Gen(C)$へのブレーキを
+  \[
+  B_j(E)=\{e\in E:\ j\notin\Pi(C,e)\ \text{または}\ w\notin M_{i_ej}(P_e)\}
+  \]
+  と書く。
+  \begin{proposition}[固定文脈でのブレーキ合成]
+  $B_j(E)\subseteq E$であり、$B_j\circ B_j=B_j$、
+  $B_j\circ B_k=B_k\circ B_j$が成り立つ。
+  \end{proposition}
+  \begin{proof}
+  固定された遮断集合を$D_j$とすると$B_j(E)=E\setminus D_j$であり、
+  合成は$E\setminus(D_j\cup D_k)$になる。
+  \end{proof}
+  一方、式への強否定は$\sim\sim P=P$を満たす。
+  この反転と$B_3$の二回適用は違う操作である。
+  式への否定は\emph{制御証拠の内容を変換する}。
+  ブレーキは\emph{評価された証拠に応じて候補を取り除く}。
+  $B_2$も$B_1\circ B_1$ではなく、二重否定を一つの制御条件として読む作用である。
+  この二段階により、五形をすべて同じ否定命令の反復へ潰すことを避ける。
+
+  \section{五形の制御結果と分離条件}
+  \label{sec:example}
+  \subsection{二文脈・三継続の例}
+  文脈フレームを$W=\{r<t\}$、$d=\{t\}$とする。
+  このとき
+  \[
+  H=\{0,d,1\},\quad\nh0=1,\quad\nh d=\nh1=0,
+  \quad\nh\nh d=1.
+  \]
+  現在の文脈を$r$とする。三つの原子の評価を
+  \[
+  P_1=(0,d),\qquad P_2=(d,0),\qquad P_3=(d,1)
+  \]
+  とし、同じ構成$C_0$からの候補$e_1,e_2,e_3$にそれぞれ割り当てる。
+  三候補は入力要求$i_e=1$を用い、継続$k_1,k_2,k_3$は
+  それぞれ通常の出力記号$\mathtt{a},\mathtt{b},\mathtt{c}$を一つ発するものとする。
+  これらは元から用意された通常の計算結果であり、停止を表す特殊値ではない。
+
+  各様式$j$について三候補すべてで$\Pi(C_0,e)=\{j\}$とした五つのプログラムを比較する。
+  表の$1$は制御条件の成立、すなわち候補の遮断を表す。
+  \begin{center}
+  \begin{tabular}{@{}c c ccccc@{}}
+  \toprule
+  候補 & 入力評価 & $N_1$ & $N_2$ & $N_3$ & $N_4$ & $N_5$\\
+  \midrule
+  $e_1$ & $(0,d)$ & 1&0&0&0&1\\
+  $e_2$ & $(d,0)$ & 0&1&0&1&0\\
+  $e_3$ & $(d,1)$ & 0&1&1&0&1\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+  したがって、実行可能な継続とその出力は次のように変わる。
+  \begin{center}
+  \begin{tabular}{@{}c l l@{}}
+  \toprule
+  プログラム & 許容される継続 & 可能な一段階出力\\
+  \midrule
+  $N_1$のみ & $\{k_2,k_3\}$ & $\{\mathtt{b},\mathtt{c}\}$\\
+  $N_2$のみ & $\{k_1\}$ & $\{\mathtt{a}\}$\\
+  $N_3$のみ & $\{k_1,k_2\}$ & $\{\mathtt{a},\mathtt{b}\}$\\
+  $N_4$のみ & $\{k_1,k_3\}$ & $\{\mathtt{a},\mathtt{c}\}$\\
+  $N_5$のみ & $\{k_2\}$ & $\{\mathtt{b}\}$\\
+  \bottomrule
+  \end{tabular}
+  \end{center}
+
+  \begin{proposition}[五形の操作的な区別]
+  有限文脈版FDCには、同じ構成・同じ候補生成機構・同じ原子評価の下で、
+  五つの単独制御が互いに異なる許容集合を与えるモデルが存在する。
+  \end{proposition}
+  \begin{proof}
+  上の表の五つの許容集合は相異なる。
+  各候補の継続に相異なる出力を対応させたため、一段階の可能出力集合によっても区別できる。
+  \end{proof}
+  ここで示した違いは、五つの説明文を異なる名称で登録した結果ではない。
+  同一の評価規則に二種類の否定を適用して得られる支持の差が、実行可能性の差になっている。
+  特に$P_1$の反証情報$d$は、$r$ではまだ成立していないが、
+  その二重否定は成立する。そのため$N_3$と$N_5$の制御は異なる。
+
+  \subsection{ブレーキの併用と文脈変化}
+  上の例で$N_1$と$N_3$を併用すると$k_2$だけが残り、出力は$\mathtt{b}$に限定される。
+  $N_1$と$N_2$を併用すると、三つの候補すべてが遮断される。
+  後者は新しい$\mathtt{HALT}$への遷移ではなく、この構成からの構造的遷移がないことである。
+
+  文脈を$r$から$t$へ拡張すると、$P_1$の反証情報$d$が成立し、
+  $N_3$だけの制御でも$k_1$が遮断される。許容集合は$\{k_1,k_2\}$から$\{k_2\}$へ変わる。
+  この例では、未実行の候補を新しい文脈で再評価している。
+  すでに実行した継続を後から取り消したことにはならない。
+
+  固定された評価と式については、$M_{ij}(P)$が上方集合であるため、
+  文脈拡張に沿っていったん成立した遮断条件は維持される。
+  解除や再開を実装する場合には、制御プログラムの切替え、候補の更新、
+  または評価の改訂を操作として明示する。この区別は、制御の動的な設計に用いる。
+
+  \subsection{ブール状況での縮退と五形分離の特徴づけ}
+  上の分離例を、支持関数の同一性と、指定した文脈での分離可能性の二段階で一般化する。
+
+  \begin{proposition}[ブール状況における支持関数の縮退]
+  \label{prop:boolean-collapse}
+  $H$が非自明なブール代数であり、原子評価に$H\times H$のすべての対を許すとする。
+  このとき五形の支持は
+  \[
+  (\beta_1(a,b),\ldots,\beta_5(a,b))
+  =(\nh a,a,b,\nh b,b)
+  \]
+  となる。したがって$\beta_3=\beta_5$であり、五形は支持関数としてちょうど四種類になる。
+  \end{proposition}
+  \begin{proof}
+  $\nh\nh a=a$および$\nh\nh b=b$を五形の定義に代入すれば表示を得る。
+  残る四関数$\nh a,a,b,\nh b$は、$a,b$を独立に$0,1$から選ぶだけで
+  互いに区別できる。よって、それ以上の関数としての同一化は生じない。
+  \end{proof}
+  $N_2$の支持が$P$の肯定支持に一致しても、その成立を遮断条件に用いる作用は残る。
+  また、$H$がブール代数であることは$b=\nh a$を要求せず、
+  証拠の欠如$(0,0)$や肯定・反証の共存$(1,1)$も許す。
+
+  \begin{proposition}[現在文脈における五形分離の必要十分条件]
+  \label{prop:five-separation}
+  非空の有限文脈フレーム$(W,\leq)$と$w\in W$を固定し、$H=\Up(W)$とする。
+  有限の候補集合$E=\Gen(C_0)$の各候補に異なる原子$P_e$を割り当て、
+  入力要求をすべて$i_e=1$とする。
+  五つの比較プログラムは、各$j$についてすべての$e\in E$で
+  $\Pi_j(C_0,e)=\{j\}$とし、その許容集合を
+  \[
+  A_j=\{e\in E:w\notin M_{1j}(P_e)\}
+  \]
+  と書く。このとき、次の二条件は同値である。
+  \begin{enumerate}
+  \item $w$は極大でない。すなわち、$w<v$を満たす$v\in W$が存在する。
+  \item 候補集合$E$と原子の対評価を選ぶことにより、同一の生成機構・同一の評価の下で
+  $A_1,\ldots,A_5$をすべて相異なる集合にできる。
+  \end{enumerate}
+  非極大の場合には、三候補で十分である。
+  \end{proposition}
+  \begin{proof}
+  $w$が極大なら$\uparrow w=\{w\}$なので、任意の上方集合$x$について
+  $w\in\nh x$と$w\notin x$が同値であり、
+  $w\in\nh\nh x$と$w\in x$も同値である。
+  各候補の反証支持$b_e$に適用すると、$N_3$と$N_5$の遮断判定は一致する。
+  したがって常に$A_3=A_5$となり、五形の分離は不可能である。
+
+  逆に$w$が極大でないとし、$d=\uparrow w\setminus\{w\}$と置く。
+  $d$は非空の上方集合で、$w\notin d$かつ$w\notin\nh d$である。
+  また、任意の$v\geq w$について、$v>w$なら$v\in d$であり、
+  $v=w$なら非極大性によって$d$に属する拡張を選べる。
+  式\eqref{eq:dense}より$w\in\nh\nh d$となる。
+  三候補$e_1,e_2,e_3$に
+  \[
+  \Val(P_{e_1})=(0,d),\qquad
+  \Val(P_{e_2})=(d,0),\qquad
+  \Val(P_{e_3})=(d,1)
+  \]
+  を割り当てると、$w$における遮断判定は本節の二文脈例と同じ表になる。
+  よって許容集合は順に
+  \[
+  \{e_2,e_3\},\quad\{e_1\},\quad\{e_1,e_2\},\quad
+  \{e_1,e_3\},\quad\{e_2\}
+  \]
+  となり、すべて相異なる。各継続に異なる出力を与えれば、可能な一段階出力でも区別できる。
+  \end{proof}
+  この特徴づけは、文脈を固定して\emph{分離する評価を構成できる条件}を与える。
+  個別の評価や候補群がすでに指定されている場合、その群での分離は各$A_j$を計算して判定する。
+  非極大性が表すのは情報拡張の余地であり、物理的な時間の進行や停止とは別の条件である。
+  五形の分離は、現在の支持と拡張に関する二重否定の支持との差を、制御結果の差として検出する。
+
+  \section{継続・停止・内在的診断}
+  \subsection{二重否定と継続の接続}
+  型の側から見ると、$P\to\bot$と$(P\to\bot)\to\bot$は、
+  値とそれを受け取る文脈との関係を考える入口となる。
+  Griffinは、継続にアクセスする制御演算と古典的な証明との対応を与えている\cite{griffin}。
+  本稿がその先に置く課題は、反証側$P^{-}$も保持した制御の構成である。
+
+  \begin{proposal}[二系列の継続型による拡張]
+  肯定証拠の型$P^{+}$と反証証拠の型$P^{-}$を分け、回答型$R$に対して
+  \[
+  \mathsf{Cont}_R(A)=A\to R
+  \]
+  と置く。五形の型候補を
+  \begin{gather*}
+  \mathsf{Cont}_R(P^{+}),\qquad
+  \mathsf{Cont}_R(\mathsf{Cont}_R(P^{+})),\qquad P^{-},\\
+  \mathsf{Cont}_R(P^{-}),\qquad
+  \mathsf{Cont}_R(\mathsf{Cont}_R(P^{-}))
+  \end{gather*}
+  とし、これらの証拠を指定された継続の遮断へ接続する型付き計算を構成する。
+  \end{proposal}
+  $R=\bot$とする論理的な読みと、通常の回答型$R$を持つ実装を区別する。
+  有限文脈版は、支持の評価と候補の非起動によって制御を実現した。
+  この高階版では、継続を受け取る操作、制御範囲、証拠の消費・再利用を規則として加える。
+  単に継続を表す型を書くだけでなく、その適用による実行差を与えることを目標とする。
+
+  \subsection{停止を新しい回答値にしない}
+  本稿では$\Allow_\theta(C)=\varnothing$の場合、式\eqref{eq:run}に従う次の構造的遷移がない。
+  計算の結果集合に「空」「無記」「停止」を追加する必要はない。
+  それでも、何も処理していないのではない。
+  候補の評価、遮断条件の検査、実行からの除外という処理が行われている。
+
+  制御に用いる集合や診断記録は、数学的にも実装上も記述できる。
+  本稿で避ける実体化は、制御データの存在一般ではなく、
+  \emph{遮断の働きを新しい命題回答へ置き換え、その回答への固定化を再び要求すること}
+  である。診断情報は制御の理由を説明し、回答値は命題への応答を与える。
+  この二つの設計上の役割を分離する。
+
+  外部の時間が進行していても、構造的な計算は待機し得る。
+  環境入力や評価改訂によって再開するモデルも、遮断が持続するモデルも構成できる。
+  有限文脈版の実行関係は、この違いを「時間が止まった」という一つの状態へまとめない。
+
+  \subsection{内在的な診断と安全性}
+  \begin{proposition}[実行の包含と安全性の継承]
+  制御なしの遷移を$C\xrightarrow{e}_{G}k_e(C)$で表す。
+  同じ初期構成、同じ環境更新の条件の下で、FDCの実行は制御なしの実行に含まれる。
+  したがって、制御なしのすべての実行で保たれる状態不変条件は、FDCの実行でも保たれる。
+  \end{proposition}
+  \begin{proof}
+  FDCの各構造的遷移は$e\in\Gen(C)$を前提とするため、制御なしの遷移でもある。
+  実行の長さについての帰納法により、すべての有限実行接頭辞について包含が従う。
+  無限実行も同じ遷移を逐次満たす。不変条件の継承は包含から従う。
+  \end{proof}
+  逆に、候補生成機構が望ましくない遷移も含む場合は、そのすべてについて
+  有効な遮断条件が成立することを示せば、望ましくない遷移を排除できる。
+  ここでは何を危険とするかと、どの否定証拠がそれを排除するかを対応させる。
+  $\Diag$は、この対応を検査できる形で制御内部に保持する。
+
+  実行の包含は、進行性の保存を意味しない。
+  例えば第\ref{sec:example}節では、ブレーキの併用により許容集合を空にできた。
+  安全性と進行性の両立は、「何を止めるか」に加えて「少なくとも何を残すか」を
+  制御仕様として与える課題である。
+
+  \section{計算能力と研究計画}
+  \subsection{有限の制御形式と非有界な計算}
+  有限文脈版という名称は、各回に検査する文脈フレームが有限であることを表す。
+  構成の集合$\mathsf{Conf}$、式の大きさ、作業列や記憶の長さまで有限に固定してはいない。
+  したがって、四つの入力要求と五つの様式だけから有限状態性を結論することはできない。
+  一方、無限に多くの式を入力できることだけでは、任意の計算を模倣する規則は得られない。
+  計算能力は、構文変換、記憶操作、制御、実行条件の組合せとして調べる。
+
+  \begin{proposition}[一段階の選別能力]
+  候補の許可・禁止を返す計算可能な述語$g(C,e)\in\{0,1\}$があるとする。
+  各候補に新しい原子$P_e$を用意でき、その評価を$g$から計算してよいなら、
+  一文脈のFDCで$N_1$だけを用いて、許可される候補をちょうど$g(C,e)=1$のものにできる。
+  \end{proposition}
+  \begin{proof}
+  許可する候補には$P_e=(1,0)$、禁止する候補には$P_e=(0,0)$を割り当てる。
+  第一成分の否定はそれぞれ$0,1$となるため、$N_1$がちょうど禁止候補を遮断する。
+  \end{proof}
+  この命題では、述語$g$の計算を評価の生成側が担っている。
+  したがって、これだけで五形固有の計算能力を示したとはしない。
+  むしろ、\emph{選別できること}と\emph{その選別をどの証拠構造から導けるか}を分ける基準になる。
+  五形の役割は、任意の禁止表を別名で登録することではなく、
+  肯定・反証の構造と否定の合成から制御条件を組み立てることにある。
+
+  \subsection{チューリング完全性へ向けた構成課題}
+  \begin{proposal}[ブレーキ制御による汎用計算]
+  固定した構文展開・記憶更新の機構に対して、プログラムを否定による制御仕様として与え、
+  汎用計算を実現する。その際、五形の証拠形成を構文から定め、
+  計算したい関数を原子評価のオラクルへ移すことなく構成する。
+  \end{proposal}
+  この目標を次の順序で追う。
+  \begin{enumerate}
+  \item \textbf{生成機構の固定。}
+  入力の分解、作業列への追加、記憶の読み書きなどの基本遷移を有限個の規則として定める。
+  \item \textbf{証拠形成の構文化。}
+  現在は入力として与えた原子評価を、構文・局所情報・既存の証拠から形成する規則へ置き換える。
+  \item \textbf{模倣関係の構成。}
+  比較先の機械の構成をFDCへ符号化し、各ステップが許容継続によって実現されることと、
+  余分な継続が遮断されることを示す。
+  \item \textbf{実行条件の明示。}
+  残された遷移の選択、待機、環境応答についての条件を与え、
+  有限の計算結果と無限の実行をそれぞれ比較する。
+  \end{enumerate}
+  本稿の五形分離例は、この計画の制御部分に対する最初の構成である。
+  汎用性の問題と並行して、五形を保持したプログラムの方が、
+  禁止理由の追跡や文脈更新にどのような利点を持つかも調べる。
+
+  \subsection{五句否定論理へ戻す規則}
+  FDCから論理へ戻す際には、まず
+  \[
+  \theta;C\vdash\Cut(e;i,j)
+  \quad\Longleftrightarrow\quad
+  i=i_e,\ j\in\Pi(C,e),\ w\in M_{ij}(P_e)
+  \]
+  という制御判断を出発点にできる。
+  その証拠形成、合成、文脈に沿う移送を推論規則として整えれば、
+  否定を命題の真偽だけでなく、判断から継続への作用として扱う論理へ進める。
+  この方向では、五句否定論理の基盤は、五つの名称の配置ではなく、
+  \emph{成立する制御判断と、それによって変化する実行}の対応として与えられる。
+
+  \section{結論}
+  本稿は、四句入力を燃料とし、ネルソン型の五つの否定形式をブレーキとする
+  五句否定計算論を提案した。否定の働きを、結果値への変換だけでなく、
+  指定された継続の実現を制御する作用として構成することが中心にある。
+
+  有限文脈上の対構造により二種類の否定を定め、五形の肯定支持を計算し、
+  四句入力との二十マトリクスを与えた。
+  さらに、その支持が候補継続の許可・禁止を変える操作規則を定め、
+  同じ三候補に対する五通りの異なる制御結果を示した。
+  この分離を一般化し、自由な原子対評価と第一入力要求の下では、
+  現在の文脈が非極大であることが五形を分離する候補群の存在と同値であることを証明した。
+  ブール状況での四種類への縮退と併せ、五形の区別を支える情報拡張の条件を特定した。
+  これにより、五形は単なる説明上の分類ではなく、実行可能性を区別する制御形式として働く。
+
+  この計算では、遮断されたという理由で新しい「空」や「無記」の回答値を生成する必要はない。
+  候補を評価し、遮断し、その理由を内部で追跡すること自体が処理である。
+  時間的進行は基底条件として残り、その中でどの構造的展開が実現するかが制御される。
+
+  次の目標は、この作動を構文に基づく証拠形成と高階の継続制御へ拡張し、
+  固定した生成機構の上でブレーキによる汎用計算を構成することである。
+  五句否定計算論は、五句否定論理を留保するためではなく、
+  否定そのものが処理を行うという構想に、操作規則と実行の形を与えるための道筋である。
+
+  \appendix
+  \section{有限モデルの再現手順}
+  第\ref{sec:example}節の表は、集合演算だけで再現できる。
+  フレーム、原子評価、候補、制御プログラムを入力とする検査手順は次である。
+  \begin{enumerate}
+  \item 各$w\in W$について$\uparrow w$を列挙する。
+  \item 原子の二つの支持集合が上方集合であることを検査する。
+  \item 式の構文に沿って対を評価する。否定の合成中も第二成分を保持する。
+  \item 各候補について$q_{i_e}(P_e)$の対を求め、五形の支持を計算する。
+  \item 有効な様式の支持に現在の文脈が含まれれば、その候補を除外する。
+  \item 許容候補と遮断理由を別々に返す。実行は許容候補だけを選択対象にする。
+  \end{enumerate}
+  次のPython断片は、三候補について五形の差を検査する。
+  \begin{verbatim}
+  W = frozenset({0, 1})
+  future = {0: W, 1: frozenset({1})}
+  zero, dense, one = frozenset(), frozenset({1}), W
+
+  def neg(A):
+      return frozenset(w for w in W if not (future[w] & A))
+
+  def five(a, b):
+      return (neg(a), neg(neg(a)), b, neg(b), neg(neg(b)))
+
+  inputs = [(zero, dense), (dense, zero), (dense, one)]
+  supports = [five(a, b) for a, b in inputs]
+  allowed = [tuple(i + 1 for i, row in enumerate(supports)
+                  if 0 not in row[j]) for j in range(5)]
+  assert allowed == [(2, 3), (1,), (1, 2), (1, 3), (2,)]
+  assert len(set(allowed)) == 5
+  \end{verbatim}
+  この有限検査は具体例の再現手段であり、本文の命題の証明は各証明欄で与えた。
+
+  \begin{thebibliography}{99}
+  \bibitem{fdl}
+  千葉将臣. 『五句否定論理の構想：サンジャヤの五句否定に着想を得た非実体化と内在的診断の論理』.
+  未公刊草稿, 2026年9月7日. \texttt{fdl.tex}.
+
+  \bibitem{dn2}
+  \textit{Samaññaphala Sutta: The Fruits of the Contemplative Life} (DN 2).
+  Ṭhānissaro Bhikkhu訳, Access to Insight, ``Evasion''節.
+
+  \bibitem{survey}
+  Jouni Järvinen, Sándor Radeleczki, and Umberto Rivieccio.
+  \textit{Nelson algebras, residuated lattices and rough sets: A survey}.
+  arXiv:2402.02606v2, 2024. とくに第2.2--2.3節.
+
+  \bibitem{gomez}
+  Conrado Gomez, Miguel Andrés Marcos, and Hernán Javier San Martín.
+  On the relation of negations in Nelson algebras.
+  \textit{Reports on Mathematical Logic}, 56:15--56, 2021.
+  doi:10.4467/20842589RM.21.002.14374.
+
+  \bibitem{aguado}
+  Felicidad Aguado, Pedro Cabalar, Jorge Fandinno, David Pearce,
+  Gilberto Pérez, and Concepción Vidal.
+  \textit{Revisiting Explicit Negation in Answer Set Programming}.
+  著者公開原稿, \texttt{xneg.pdf}.
+
+  \bibitem{griffin}
+  Timothy G. Griffin. A formulae-as-types notion of control.
+  In \textit{Proceedings of the 17th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages},
+  pp.~47--58, 1990.
+
+  \bibitem{ramadge}
+  P. J. Ramadge and W. M. Wonham.
+  The control of discrete event systems.
+  \textit{Proceedings of the IEEE}, 77(1):81--98, 1989.
+
+  \bibitem{w3c}
+  W3C RIF Working Group Wiki. \textit{negation}.
+  作業部会の議論資料, 2026年9月8日参照.
+  本構想で複数の否定の用法を検討する際の参考資料.
+  \end{thebibliography}
+  \end{document}

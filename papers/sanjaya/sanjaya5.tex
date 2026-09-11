@@ -1,0 +1,685 @@
+% !TeX program = lualatex
+% !TeX encoding = UTF-8
+\documentclass[11pt,a4paper]{ltjsarticle}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{amsthm}
+\usepackage{lmodern}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\geometry{margin=25mm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={サンジャヤ五句分別の構成的意味論},
+  pdfauthor={千葉将臣}
+}
+\setlist{nosep}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.18}
+
+\newtheorem{definition}{定義}[section]
+\newtheorem{axiom}[definition]{公理}
+\newtheorem{proposition}[definition]{命題}
+\newtheorem{theorem}[definition]{定理}
+\newtheorem{corollary}[definition]{系}
+\newtheorem{lemma}[definition]{補題}
+\theoremstyle{remark}
+\newtheorem{remark}[definition]{注意}
+\renewcommand{\proofname}{証明}
+\renewcommand{\abstractname}{要旨}
+
+\newcommand{\Ans}{\mathsf{Ans}}
+\newcommand{\Tet}{\mathsf{Tet}}
+\newcommand{\Den}{\mathsf{D}}
+\newcommand{\DenPack}{\mathsf{DPack}}
+\newcommand{\Close}{\mathsf{Close}}
+\newcommand{\Residual}{\mathsf{Res}}
+\newcommand{\Avyakata}{\mathsf{Avy}}
+\newcommand{\Suspend}{\mathsf{Susp}}
+\newcommand{\Answered}{\mathsf{Answered}}
+\newcommand{\Closed}{\mathsf{Closed}}
+\newcommand{\Outcome}{\mathsf{Outcome}}
+\newcommand{\Restart}{\mathsf{Restart}}
+\newcommand{\Maybe}{\mathsf{Maybe}}
+\newcommand{\some}{\mathsf{some}}
+\newcommand{\none}{\mathsf{none}}
+\newcommand{\Id}{\operatorname{Id}}
+\newcommand{\fib}{\operatorname{fib}}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\Kl}{\mathsf{Kl}}
+\newcommand{\EM}{\mathsf{EM}}
+\newcommand{\Bool}{\mathsf{Bool}}
+\newcommand{\KStatus}{\mathsf{KStatus}}
+\newcommand{\unresolved}{\mathsf{unresolved}}
+\newcommand{\botstar}{\bot_{\!*}}
+
+\title{サンジャヤ五句分別の構成的意味論：\\
+非是非非・無記・残余・共通矛盾基底}
+\author{千葉将臣}
+\date{2026-08-17}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本稿は、サンジャヤ・ベーラッティプッタに帰せられる五重の応答形式を、
+判断停止を表す五値論理としてではなく、四種の回答判断と五種の拒否判断からなる
+異型的な二次元構造として再構成する。第一に、是・非・亦是亦非・非是非非を
+対象命題の真理値ではなく、問いに対する四つの回答型として定義する。とくに
+非是非非を、クリプキ意味論における「肯定も否定もまだ強制されていない」状態から
+分離し、完結した回答判断として陽に導入する。第二に、五拒否のうち最初の四つを
+回答水準の拒否、第五拒否を先行する拒否構造全体を対象化する反省的閉包として
+型付けする。これにより四回答と五拒否の組合せは二十の添字付き位相を与えるが、
+それらは二十個の同質な真理値ではない。第三に、直観主義的判断層と古典的判断層が
+共通の矛盾基底を持つと仮定し、両層の比較射の非可逆部分を残余として定義する。
+無記はこの残余を将来の再開へ委ねず、その場で完結させる第五拒否の遂行である。
+したがって、非是非非は四句内部の完結回答、保留は再開条件を保存する未完了状態、
+無記は残余を閉じる反省的操作として互いに異なる型を持つ。最後に、これらの区別を
+忘れるクリプキ型射影が非是非非と無記をエポケーへ退化させることを示し、
+Lawvere--Tierney位相、Kleisli圏からEilenberg--Moore代数への評価、
+diffeologyによる残余空間の解析への接続を与える。
+
+\medskip
+\noindent\textbf{キーワード：}
+サンジャヤ、五句分別、四句分別、非是非非、無記、保留、残余、
+直観主義論理、古典論理、Lawvere--Tierney位相、diffeology
+\end{abstract}
+
+\section{序論}
+
+サンジャヤ・ベーラッティプッタの応答は、パーリ仏典ではしばしば
+曖昧な応答または判断回避として描写される。『沙門果経』では、来世、死後存在、
+如来の死後などに関する四種の問い方に対し、五つの否定的応答句が反復される
+\cite{Bodhi2004,Walshe1987}。後世の研究には、この形式を不可知論、懐疑、
+判断停止として読むものがある一方、理論的立場への拘束を拒む「否定と否定の否定」
+の方法として積極的に評価するものもある\cite{Varghese2007,Chakravarty2021}。
+
+ただし、史料からサンジャヤが四句分別または四句超越を創始したと直ちに結論する
+ことはできない。近年の史料研究は、初期資料がそのような起源説を支持しないこと、
+またサンジャヤを単なる詭弁家として描く標準像にも再検討の余地があることを指摘する
+\cite{CopelandNizar2024}。そこで本稿は、以下を明確に分離する。
+
+\begin{enumerate}
+  \item \textbf{史料上の主張}：四種の問い形式に五つの応答句が反復される。
+  \item \textbf{本稿の形式的再構成}：四回答と五拒否を型の異なる判断として解釈し、
+        無記・残余・保留を分離する。
+\end{enumerate}
+
+本稿は、第二の形式的再構成を「サンジャヤ五句分別」と呼ぶ。これは史料中の
+パーリ語句が本稿の数理的定義を直接意味すると主張するものではない。むしろ、
+五重応答を判断停止へ還元せず、記述枠組みそのものへの反省操作として読むための
+最小の型理論的モデルである。
+
+中心命題は次である。
+\[
+ \boxed{
+ \text{無記}
+ \neq\text{非是非非}
+ \neq\text{保留},
+ \qquad
+ \text{無記}
+ =\text{残余を完結させる第五拒否}
+ }
+\]
+
+\section{四句を回答判断として型付けする}
+
+\subsection{対象命題と回答判断}
+
+問いの型を$\mathcal Q$とし、$P:\mathcal Q$を一つの問いとする。
+本稿では四句を$P$、$\neg P$などの対象命題そのものとして定義しない。
+
+\begin{definition}[四回答判断]
+$P$に対する四回答判断を
+\[
+ \Ans_1(P),\quad \Ans_2(P),\quad
+ \Ans_3(P),\quad \Ans_4(P):\mathsf{Prop}
+\]
+とし、表\ref{tab:four-answers}のように読む。
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\caption{四回答判断}
+\label{tab:four-answers}
+\small
+\begin{tabularx}{\textwidth}{@{}c l >{\raggedright\arraybackslash}X@{}}
+\toprule
+判断 & 伝統的表記 & 型付けされた読み \\
+\midrule
+$\Ans_1(P)$ & 是 & 肯定形で回答する遂行 \\
+$\Ans_2(P)$ & 非 & 否定形で回答する遂行 \\
+$\Ans_3(P)$ & 亦是亦非 & 肯定・否定の双方を含む回答遂行 \\
+$\Ans_4(P)$ & 非是非非 & 肯定・否定の双方を採用しない完結回答 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+四回答の直和型を
+\[
+ \Tet(P):=
+ \Ans_1(P)+\Ans_2(P)+\Ans_3(P)+\Ans_4(P)
+\]
+とする。ここで$+$は、どの回答判断が遂行されたかを保持する型の直和であって、
+排他的な四真理値の集合ではない。
+
+\begin{remark}[亦是亦非]
+$\Ans_3(P)$は対象論理上の論理積$P\land\neg P$と同一ではない。
+それは肯定・否定の双方を含む回答行為の型である。矛盾許容的な対象論理を
+採用する場合には$P\land\neg P$による実現を与えてよいが、その実現は追加構造であり、
+回答判断の定義そのものではない。
+\end{remark}
+
+\begin{remark}[非是非非]
+$\Ans_4(P)$は$\neg P\land\neg\neg P$ではない。また、クリプキ世界$w$における
+\[
+ w\nVdash P,qquad w\nVdash\neg P
+\]
+という非強制状態でもない。前者は通常の直観主義論理では矛盾を導き、後者は
+未来の情報増加によって解消されうる。$\Ans_4(P)$は、肯定回答と否定回答の双方を
+採用しないことが現在完結したという陽な構成子である。
+\end{remark}
+
+\subsection{陽な非是非非の必要性}
+
+\begin{proposition}[非強制との差異]
+$\Ans_4(P)$の証拠から、一般には未来世界における$P$または$\neg P$の強制可能性を
+導かない。反対に、現在世界における$P$と$\neg P$の非強制から
+$\Ans_4(P)$の証拠は導かれない。
+\end{proposition}
+
+\begin{proof}
+$\Ans_4(P)$は回答遂行の型であり、クリプキ順序上の情報状態ではない。
+両者を結ぶ実現関係は定義されていないため、いずれの方向の含意も一般には存在しない。
+この型の分離こそが、非是非非をエポケーへ還元しないための条件である。
+\end{proof}
+
+\section{直観主義層・古典層・共通矛盾基底}
+
+\subsection{二つの判断層}
+
+直観主義的判断の圏を$\mathcal J_i$、古典的判断の圏を$\mathcal J_c$とする。
+両者の対象を単純に同一視せず、古典化または観測を表す比較
+\[
+ L:\mathcal J_i\longrightarrow\mathcal J_c
+\]
+を置く。
+
+\begin{axiom}[共通矛盾基底]
+$\mathcal J_i$と$\mathcal J_c$は、比較によって保存される共通の矛盾基底
+$\botstar$を持つ。
+\[
+ L(\botstar)\cong\botstar.
+\]
+\end{axiom}
+
+この仮定のもとで、直観主義的否定と古典的否定を模式的に
+\[
+ \neg_i A:=A\to\botstar,
+ \qquad
+ \neg_c A:=L(A)\to\botstar
+\]
+と書く。両者は同じ矛盾基底へ向かうが、始域と証拠の保持様式が異なる。
+したがって第五句を二つの終点へ分裂させる必要はない。分裂するのは
+第五句へ至る記述経路である。
+
+\subsection{比較射と残余}
+
+比較と否定が両立する場合、構成的否定から古典的否定への射を
+\[
+ \kappa_A:\neg_iA\longrightarrow\neg_cA
+\]
+と書く。
+
+\begin{definition}[否定比較の残余]
+ pointedまたはホモトピー的な意味論において、否定比較の残余を
+\[
+ \Residual_{\neg}(A):=\fib(\kappa_A)
+\]
+と定義する。一般の有限完備な圏では、少なくとも核対
+\[
+ K_A:=(\neg_iA)\times_{\neg_cA}(\neg_iA)
+\]
+を残余関係として用いる。
+\end{definition}
+
+残余は「古典判断に存在しない第三の真理値」ではない。比較射が構成的証拠を
+同一視する仕方、または古典的結果から構成的証拠へ戻れない仕方を表す。
+
+\begin{definition}[持ち上げ型]
+$q:\neg_cA$の構成的持ち上げ型を
+\[
+ \mathsf{Lift}_{\kappa}(q)
+ :=\sum_{r:\neg_iA}\Id(\kappa_A(r),q)
+\]
+と定義する。
+\end{definition}
+
+$\mathsf{Lift}_{\kappa}(q)$が空であることは持ち上げ障害という残余判断を与える。
+ただし、空であるという判断だけから非零な残余対象の存在が自動的に従うとはしない。
+残余判断と残余対象は別の型である。
+
+\section{五拒否と二十位相}
+
+\subsection{最初の四拒否}
+
+各回答判断$\Ans_i(P)$に対して、四つの回答水準の拒否
+\[
+ \Den_1(\Ans_i(P)),\ldots,\Den_4(\Ans_i(P))
+\]
+を置く。これらは同じ対象論理上の否定記号$\neg$の反復ではなく、
+回答の提示、方向、反対方向、否定形に対する異なる拒否遂行を抽象化した型である。
+史料中の五応答句と$\Den_j$の一対一の文献学的同定は本稿の範囲外とし、
+ここでは五つの位置を保存する形式的添字として用いる。
+
+\begin{definition}[四拒否束]
+第$i$回答に対する最初の四拒否の束を
+\[
+ \DenPack_i(P):=
+ \prod_{j=1}^{4}\Den_j(\Ans_i(P))
+\]
+と定義する。
+\end{definition}
+
+\subsection{第五拒否}
+
+\begin{definition}[反省的第五拒否]
+第五拒否を
+\[
+ \Den_5^{(i)}(P):
+ \DenPack_i(P)\longrightarrow\Closed_i(P)
+\]
+という、先行する四拒否全体を入力とする反省的閉包とする。
+$\Closed_i(P)$の要素は、第$i$回答とその拒否系列について、再開条件を残さず
+現在の周回を完結したことの証拠である。
+\end{definition}
+
+第五拒否は$\Den_1,ldots,\Den_4$と同じ型の「もう一つの否定」ではない。
+それは四拒否を対象化する高階演算である。この異型性が、五句を単なる否定の連鎖や
+五値論理から区別する。
+
+\begin{definition}[サンジャヤ二十位相]
+$1\leq i\leq4$に対し、
+\[
+ \mathsf{Sanj}_{ij}(P):=
+ \begin{cases}
+   \Den_j(\Ans_i(P)), & 1\leq j\leq4,\\[2mm]
+   \Den_5^{(i)}(P), & j=5
+ \end{cases}
+\]
+と定義する。この添字付き族
+\[
+ \bigl(\mathsf{Sanj}_{ij}(P)\bigr)_{
+ 1\leq i\leq4,\,1\leq j\leq5}
+\]
+をサンジャヤ二十位相と呼ぶ。
+\end{definition}
+
+\begin{remark}[二十真理値ではない]
+$j\leq4$の成分は判断型であるのに対し、$j=5$の成分は閉包への写像である。
+したがって二十位相は同質な二十個の値ではない。全位相を同時に解析する場合は
+依存積、実際に選ばれた応答位置を保持する場合は依存和を用いる。
+\end{remark}
+
+\section{残余と無記}
+
+\subsection{回答ごとの残余}
+
+各$\Ans_i(P)$および各拒否判断に、直観主義層から古典層への比較射が与えられるとする。
+それらのファイバー、核対、持ち上げ障害をまとめて
+\[
+ \Residual_i(P)
+\]
+と書く。$\Residual_i(P)$は、回答または拒否が古典的観測へ移されるときに
+失われる証拠、区別、到達経路を保持する残余構造である。
+
+\begin{definition}[残余を伴う第五拒否]
+残余を伴う第五拒否を
+\[
+ \Close_i:
+ \DenPack_i(P)\times\Residual_i(P)
+ \longrightarrow\Closed_i(P)
+\]
+とする。
+\end{definition}
+
+\begin{definition}[無記]
+第$i$回答に関する無記の遂行型を、$\Close_i$のグラフ
+\[
+ \Avyakata_i(P)
+ :=
+ \sum_{d:\DenPack_i(P)}
+ \sum_{r:\Residual_i(P)}
+ \sum_{c:\Closed_i(P)}
+ \Id\bigl(c,\Close_i(d,r)\bigr)
+\]
+と定義する。
+\end{definition}
+
+要素$(d,r,c,p):\Avyakata_i(P)$は、四拒否束$d$、残余$r$、完結判断$c$、および
+$c$が$\Close_i(d,r)$の結果であることの同一性証拠$p$を同時に保持する。
+
+無記は「答えがない」という非構成的な観測ではない。それは、回答・拒否・残余を
+保持したうえで、再開継続を付加せずに判断周回を完結させる構成的遂行である。
+
+\begin{proposition}[第五句の共通性]
+直観主義層と古典層が共通矛盾基底$\botstar$を共有するならば、第五句を
+二つの終点へ分裂させる必要はない。構成的／非構成的差異は
+$\Close_i$へ至る比較経路と残余$\Residual_i(P)$に記録される。
+\end{proposition}
+
+\begin{proof}
+両層の否定は共通基底$\botstar$を終域とする。比較で失われる構造は
+$\Residual_i(P)$に保存され、第五拒否はその残余を入力として単一の
+$\Closed_i(P)$へ送る。したがって第五句の終点を二重化せずに、経路差を保持できる。
+\end{proof}
+
+\section{非是非非・保留・無記の分離}
+
+\subsection{保留の型}
+
+\begin{definition}[再開条件を持つ保留]
+$P$の再開条件の型を$\Restart(P)$とする。保留型を
+\[
+ \Suspend(P):=
+ \sum_{R:\Restart(P)}E(P,R)
+\]
+と定義する。$E(P,R)$は、問い$P$を保存し、条件$R$の成立後に回答過程を
+再開する未完了状態である。
+\end{definition}
+
+\begin{definition}[判断過程の結果型]
+無記遂行をまとめた完結型を
+\[
+ \Closed(P):=\sum_{i=1}^{4}\Avyakata_i(P)
+\]
+とする。判断過程全体の結果型を
+\[
+ \Outcome(P):=
+ \Answered(\Tet(P))+\Suspend(P)+\Closed(P)
+\]
+と定義する。
+\end{definition}
+
+\begin{table}[htbp]
+\centering
+\caption{非是非非・保留・無記の型の差異}
+\label{tab:neither-susp-avy}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c >{\raggedright\arraybackslash}X@{}}
+\toprule
+構造 & 四句内部 & 再開条件 & 意味 \\
+\midrule
+$\Ans_4(P)$（非是非非） & はい & なし & 双方を採用しない完結回答 \\
+$\Suspend(P)$（保留） & いいえ & あり & 問いと継続を保存する未完了状態 \\
+$\Avyakata(P)$（無記） & 五句 & なし & 残余を保持して周回を閉じる遂行 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{theorem}[三者の構成子的分離]
+$\Outcome(P)$の直和構成子が互いに素であるとき、非是非非、保留、無記は
+相互に同一視されない。
+\end{theorem}
+
+\begin{proof}
+$\Ans_4(P)$は$\Answered$構成子を通じて$\Outcome(P)$へ入り、保留は
+$\Suspend$成分、無記は$\Closed$成分へ入る。直和型のno-confusion原理により、
+異なる構成子の像の間に同一性は存在しない。
+\end{proof}
+
+\subsection{保留の再帰と無記の反復}
+
+保留$E(P,R)$は再開条件$R$を保存する。$R$の確定自体を同じ保留原理へ
+委ねる場合、
+\[
+ E(P,R(P))\longrightarrow E(R(P),R^2(P))
+ \longrightarrow E(R^2(P),R^3(P))\longrightarrow\cdots
+\]
+という正当化の退行が生じる。これに対し無記は再開条件を持たず、
+各段階で$\Closed(P)$の要素を生成する。
+
+\begin{proposition}[完結性と高階反復]
+$\Avyakata(P)$が完結していても、その遂行を新たな問い$P'$として対象化し、
+$\Avyakata(P')$を行うことはできる。この高階反復は、前段階の正当化を
+次段階へ先送りしないため、保留の退行ではない。
+\end{proposition}
+
+\section{クリプキ型射影とエポケーへの退化}
+
+\subsection{情報状態への忘却}
+
+クリプキ型の情報状態だけを観測する忘却写像を模式的に
+\[
+ \pi_K:\Outcome(P)\longrightarrow\KStatus(P)
+\]
+と書く。$\KStatus(P)$は、肯定が強制された、否定が強制された、現在未解決である、
+という情報だけを保持し、回答遂行の構成子と再開継続の有無を忘れるとする。
+
+証拠$a_4:\Ans_4(P)$、$s:\Suspend(P)$、$c:\Closed(P)$に対して、典型的には
+\[
+\begin{aligned}
+ \pi_K(\Answered(a_4))&=\unresolved,\\
+ \pi_K(s)&=\unresolved,\\
+ \pi_K(c)&=\unresolved
+\end{aligned}
+\]
+となる。非是非非、保留、無記は異なる型であるにもかかわらず、
+情報状態だけを観測すると同じ「現在は肯定も否定も強制されない」状態へ潰れる。
+
+\begin{theorem}[クリプキ射影の非単射性]
+上の$\pi_K$は、非是非非・保留・無記を区別しないため単射ではない。
+とくに、$\pi_K$の像だけから無記とエポケーを復元できない。
+\end{theorem}
+
+\begin{proof}
+$\Outcome(P)$の異なる三構成子が同一の$\unresolved$へ写されるため、
+$\pi_K$は異なる判断過程を識別しない。したがって像から元の構成子を一意に
+復元することはできない。
+\end{proof}
+
+\begin{definition}[クリプキ射影残余]
+クリプキ型観測で失われる判断構造を、適切な意味論において
+\[
+ \Residual_K(P):=\fib(\pi_K)
+\]
+と書く。これは、同じ非強制状態の背後にある非是非非、保留、無記の差異を保持する。
+\end{definition}
+
+したがってクリプキ意味論は五句分別の誤ったモデルなのではなく、
+遂行・残余・閉包を忘れた射影モデルである。問題は、その射影を五句分別全体と
+同一視することにある。
+
+\section{五句計算論の基礎公理}
+
+以上を五句計算論の基礎として、次の五公理にまとめる。
+
+\begin{axiom}[P1：回答判断の型付け]
+四句は対象命題の四真理値ではなく、四つの回答判断$\Ans_i(P)$である。
+\end{axiom}
+
+\begin{axiom}[P2：陽な非是非非]
+$\Ans_4(P)$は非強制や情報不足から独立した陽な完結構成子である。
+\end{axiom}
+
+\begin{axiom}[P3：比較残余の保存]
+直観主義層と古典層の比較の非可逆部分は、ファイバー、核対、持ち上げ障害の
+いずれかとして明示的に保存される。
+\end{axiom}
+
+\begin{axiom}[P4：共通矛盾基底]
+直観主義層と古典層は共通矛盾基底$\botstar$を共有し、第五句の終点は一つである。
+\end{axiom}
+
+\begin{axiom}[P5：第五拒否による完結]
+第五拒否は最初の四拒否と残余を入力とし、再開継続を持たない完結判断を生成する。
+\end{axiom}
+
+この公理化では、残余は第五句の後に偶発的に現れる余りではない。構成的記述と
+非構成的記述の比較において各段階で発生し、第五句が作用すべき入力となる。
+
+\section{圏論・Lawvere--Tierney位相・diffeologyへの展開}
+
+\subsection{Kleisli計算からEM意味への遷移}
+
+モナド$T$に対し、Kleisli射$f:X\to TY$は効果を伴う指示経路を表す。
+Eilenberg--Moore代数$a:TY\to Y$を選び、
+\[
+ f\longmapsto a\circ f:X\to Y
+\]
+と評価すると、複数の指示経路が同じ意味へ送られうる。ここでの残余候補は
+\[
+ TY\times_YTY
+\]
+という核対、または安定化された文脈における$\fib(a)$である。
+Kleisli圏から自由EM代数への標準比較そのものではなく、具体的な代数$a$による
+意味評価が残余を同一視する地点である。
+
+\subsection{Lawvere--Tierney位相}
+
+直観主義的トポス$\mathcal E$に二重否定位相$j=\neg\neg$を置き、
+$j$-層化を$L_j$、包含を$i$とする。単位
+\[
+ \eta_X:X\longrightarrow iL_jX
+\]
+は構成的対象から古典化された対象への比較を与える。残余を
+\[
+ \Residual_j(X):=\fib(\eta_X)
+\]
+またはその核対・持ち上げ障害として読むことで、古典論理の像と
+直観主義論理全体の間に残る構造を記述できる。
+
+\subsection{diffeologyによる残余解析}
+
+意味対象、証明、実現子、指示経路をdiffeological spaceとして実現し、比較射を
+\[
+ f_X:D(X)\longrightarrow D(iL_jX)
+\]
+とする。標準領域$U\subseteq\mathbb R^n$からのプロット
+\[
+ p:U\longrightarrow D(iL_jX)
+\]
+について、局所的な滑らかな持ち上げ$\widetilde p:V\to D(X)$の存在を調べる。
+点ごとには持ち上がるがプロットとして持ち上がらない場合、古典化の前後に
+滑らかな残余が存在する。ファイバーの連結成分、接写像の核、商diffeology、
+相対de Rham複体は、指示が意味へ安定化される際に失われる変動を解析する候補となる。
+
+この構想では「認識の立ち上がり」は、未決状態が時間とともに確定することではない。
+指示の複数の滑らかな経路が意味として同一視され、その同一視で生じた残余が
+第五句によって保持・完結される過程である。
+
+\section{既存論考との関係}
+
+本稿は、既存の関連論考を次のように再配置する。
+
+\begin{enumerate}
+  \item 五句計算論は、本稿のP1--P5を基礎として、HoTT、モナド、様相論理、
+        diffeologyへ展開する応用理論である\cite{ChibaPenta2026}。
+  \item 無記意味論は、本稿の非是非非・保留・無記の分離を、意味と指示の関係へ
+        適用する個別意味論である\cite{ChibaAvy2026}。
+  \item 四句分別による残余論は、分類失敗を型として保存する具体的モデルであるが、
+        分類失敗と第五拒否による完結を区別する必要がある\cite{ChibaLhag2026}。
+\end{enumerate}
+
+したがって、既存論考は単純に不要になるのではない。個別の古い式は改訂されても、
+指示から意味への遷移、古典化と構成性の差分、分類・観測で失われる残余という問題は、
+本稿の基礎構造の異なる実現として保存される。
+
+\section{結論}
+
+本稿はサンジャヤ五句分別を、四回答と五拒否からなる二十の異型的位相として
+再構成した。主要な結論は以下である。
+
+\begin{enumerate}
+  \item 四句は真理値ではなく回答判断であり、亦是亦非と非是非非を対象論理上の
+        矛盾式へ還元しない。
+  \item 非是非非は陽な完結回答であり、クリプキ的な非強制や情報不足ではない。
+  \item 直観主義層と古典層は共通矛盾基底を持ち、比較経路の非可逆部分に残余が生じる。
+  \item 最初の四拒否は回答水準の判断であり、第五拒否は四拒否と残余を対象化する
+        反省的閉包である。
+  \item 非是非非、保留、無記はそれぞれ回答、継続付き未完了状態、残余の完結という
+        異なる型を持つ。
+  \item クリプキ型観測はこれらの遂行差を忘れるため、非是非非と無記をエポケーへ
+        退化させうる。
+\end{enumerate}
+
+以上により、サンジャヤ五句分別は「答えを出さずに待つ」ための論理ではなく、
+回答形式、拒否形式、構成的／非構成的比較から生じる残余を保持し、第五拒否によって
+現在の判断周回を完結させる計算として定式化される。無記はその計算の停止不能状態ではなく、
+再開継続を要求しない完結した遂行である。
+
+\begin{thebibliography}{99}
+
+\bibitem{Bodhi2004}
+Bhikkhu Bodhi,
+\textit{The Discourse on the Fruits of Recluseship},
+Buddhist Publication Society, 2004.
+
+\bibitem{Walshe1987}
+M. O. C. Walshe,
+\textit{The Long Discourses of the Buddha: A Translation of the Dīgha Nikāya},
+Wisdom Publications, 1987.
+
+\bibitem{Varghese2007}
+M. Varghese,
+``Sanjaya Bellatthiputta's Technique of `Denials and Deny Denials':
+An Original Critique of Knowledge and Judgment,''
+\textit{Philosophia: International Journal of Philosophy},
+vol.~36, no.~1, 2007.
+
+\bibitem{Chakravarty2021}
+A. Chakravarty,
+``Sañjaya's Ajñānavāda and Mahāvīra's Anekāntavāda:
+From Agnosticism to Pluralism,''
+in K. M. Pathak (ed.),
+\textit{Quietism, Agnosticism and Mysticism},
+Springer, pp.~93--108, 2021.
+
+\bibitem{CopelandNizar2024}
+B. J. Copeland and S. M. A. Nizar,
+``The Sanjaya Myth: Sanjaya Belatthiputta and the Catuskoti,''
+\textit{Philosophy East and West},
+vol.~74, no.~4, pp.~617--641, 2024.
+
+\bibitem{Jayatilleke1963}
+K. N. Jayatilleke,
+\textit{Early Buddhist Theory of Knowledge},
+George Allen \& Unwin, 1963.
+
+\bibitem{IglesiasZemmour2013}
+P. Iglesias-Zemmour,
+\textit{Diffeology},
+American Mathematical Society, 2013.
+
+\bibitem{HoTTBook2013}
+The Univalent Foundations Program,
+\textit{Homotopy Type Theory: Univalent Foundations of Mathematics},
+Institute for Advanced Study, 2013.
+
+\bibitem{ChibaPenta2026}
+千葉将臣，
+『五句計算論：記述可能性の段階としての圏論・時間性・型理論・微分幾何学の統合』，
+2026．
+
+\bibitem{ChibaAvy2026}
+千葉将臣，
+『無記の意味論：意味と指示の不動点---保留の再帰と無記の再帰の分岐について』，
+2026．
+
+\bibitem{ChibaLhag2026}
+千葉将臣，
+『四句分別の失敗型による残余（Lhag ma）と無記の構成：
+五句計算論との整合的再定式化』，2026．
+
+\end{thebibliography}
+
+\end{document}

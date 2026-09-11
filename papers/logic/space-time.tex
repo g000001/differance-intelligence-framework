@@ -4,11 +4,11 @@
 %   lualatex spacetime_frame_theory_chiba.tex
 \documentclass[a4paper,11pt]{ltjsarticle}
 
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb,mathtools,amsthm,bm}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{longtable}
-\usepackage{microtype}
 \usepackage{xcolor}
 \usepackage[unicode,pdfencoding=auto,colorlinks=true,
   linkcolor=blue!45!black,citecolor=green!35!black,urlcolor=blue!55!black]{hyperref}
@@ -56,38 +56,43 @@
 \newcommand{\Proc}{\mathsf{Proc}}
 \newcommand{\St}{\mathsf{St}}
 \newcommand{\Kern}{\mathsf{Kern}}
+\newcommand{\Ind}{\mathsf{Ind}}
+\newcommand{\Clk}{\mathcal{A}_{\mathrm{clk}}}
+\newcommand{\Present}{\mathfrak{C}}
 \newcommand{\dd}{\,\mathrm{d}}
 
-\title{非可換量子時空におけるフレーム不定性・観測的離散化・時間流\\
+\title{非可換量子時空における時間的指示不定性・観測的離散化・時間流\\
 \large 時空ランダム相補性とフラクタル四則に基づく公理的試論}
 \author{千葉将臣}
-\date{2026-08-22}
+\date{2026-09-02}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-本稿は、現在を「空間的命題は確定しているが、それが属する時間フレームは確定していない状態」として捉え、そこから観測不能性、操作的な時間離散化、フレーム間の断絶、および観測に現れる時間流を統一的に記述するための公理的骨組を提示する。基礎となる物理的動機は、Doplicher--Fredenhagen--Roberts（DFR）量子時空における時空座標の非可換性である。ただし、DFR模型そのものから時間の離散性、時間の矢、フラクタル性、あるいはフレーム間の確率的独立性が直ちに従うわけではない。本稿ではこれらを明確に区別し、追加公理として導入する。
+本稿は、現在を、粒子・局在自由度間の空間的関係が観測的に確定した構成として捉える。ただし、各構成要素に付随する時間的指示は、一般には単一の時間フレームを鋭く指定しない。不定なのはフレームそのものでも、現在全体の所属でもなく、各構成要素から時間フレームへの指示の仕方である。この時間的指示不定性から、観測不能性、操作的な時間離散化、フレーム間の断絶、および観測に現れる時間流を統一的に記述するための公理的骨組を提示する。基礎となる物理的動機は、Doplicher--Fredenhagen--Roberts（DFR）量子時空における時空座標の非可換性である。ただし、DFR模型そのものから粒子ごとの時間的指示、時間の離散性、時間の矢、フラクタル性、あるいはフレーム間の確率的独立性が直ちに従うわけではない。本稿ではこれらを明確に区別し、追加構造または追加公理として導入する。
 
-現在の観測情報を、フレーム添字を忘却する商写像によって定義すると、次フレームの予測が現在の空間情報だけから一意に定まるための必要十分条件は、遷移核が忘却写像の各ファイバー上で一定になること、すなわち lumpability（可約集約可能性）である。この条件が破れる場合、次フレームは単に未知なのではなく、現在の観測代数からは同定不能となる。離散フレームは、最小長だけからではなく、離散的時計 POVM、スペクトル間隙、または有限分解能の粗視化を通して操作的に導入される。フレーム間の「断絶」は、内部幾何の圏では標準的な継続射が存在しない一方、より大きな過程圏では完全正写像または量子インストゥルメントが外部的遷移を与える、という二層構造として定式化される。
+鋭いフレーム指示を $\delta:I\to\Ind(I)$ として時間的指示空間へ埋め込み、各構成要素 $p$ の指示を $\iota_p\in\Ind(I)$ と表す。$\iota_p\notin\delta(I)$ となりうることが、単一フレームへ還元されない指示の最小表現である。現在の空間記録を、時間的指示と内部自由度を忘却する写像 $\pi_{\mathrm{sp}}$ によって定義すると、次の観測記録の予測が空間情報だけから一意に定まるための必要十分条件は、遷移核が $\pi_{\mathrm{sp}}$ の各ファイバー上で一定になること、すなわち lumpability（可約集約可能性）である。この条件が破れる場合、次の構成は単に未知なのではなく、現在の空間記録だけからは同定不能となる。離散フレームは、最小長だけからではなく、離散的時計 POVM、スペクトル間隙、または有限分解能の粗視化を通して操作的に導入される。フレーム間の「断絶」は、内部幾何の圏では標準的な継続射が存在しない一方、より大きな過程圏では完全正写像または量子インストゥルメントが外部的遷移を与える、という二層構造として定式化される。
 
-さらに、忠実正規状態と von Neumann 代数から得られるモジュラー自己同型群をフレーム内部の時間パラメータとし、観測者を意識主体ではなく「部分代数・状態・インストゥルメント」の組として定義する。モジュラー流はそれ自体では可逆であり時間の矢を与えないため、非可逆な粗視化、条件付け、または環境との情報交換を合成する必要がある。最後に、自己相似性、尺度不変性、収束性、非対称性からなる「フラクタル四則」を、非可逆な繰返し半群の公理として組み込み、時間の矢とスケール横断的構造を表現する。本稿の結論は、時間流は DFR 非可換性のみからではなく、\emph{フレーム不定性、操作的離散化、非 lumpability、観測者境界、および非可逆なスケール半群}の合成として条件付きで導出される、というものである。
+さらに、忠実正規状態と von Neumann 代数から得られるモジュラー自己同型群をフレーム内部の時間パラメータとし、観測者を意識主体ではなく「部分代数・状態・インストゥルメント」の組として定義する。モジュラー流はそれ自体では可逆であり時間の矢を与えないため、非可逆な粗視化、条件付け、または環境との情報交換を合成する必要がある。最後に、自己相似性、尺度不変性、収束性、非対称性からなる「フラクタル四則」を、非可逆な繰返し半群の公理として組み込み、時間の矢とスケール横断的構造を表現する。本稿の結論は、時間流は DFR 非可換性のみからではなく、\emph{空間的に確定した現在、時間的指示不定性、操作的離散化、非 lumpability、観測者境界、および非可逆なスケール半群}の合成として条件付きで導出される、というものである。
 \end{abstract}
 
 \tableofcontents
 
 \section{序論}
 
-時間を連続実数の外在的パラメータとして先に置くと、「現在が生じること」「次の現在への移行」「時間の向き」は、理論の外部に残されやすい。これに対して本稿は、まず観測可能な現在の構造を定義し、そこから時間フレームの同定可能性、離散性、断絶、流れを順に検討する。
+時間を連続実数の外在的パラメータとして先に置くと、「現在が生じること」「次の現在への移行」「時間の向き」は、理論の外部に残されやすい。これに対して本稿は、まず観測可能な現在の空間的構造と各構成要素の時間的指示を定義し、そこから指示の鋭さ、予測の同定可能性、離散性、断絶、流れを順に検討する。
 
 中心となる直観は次である。
 \begin{quote}
-現在とは、空間的には真であるが、それがどの時間フレームに属するかは不定である命題の集合である。
+現在とは、粒子・局在自由度間の空間的関係が観測的に確定した構成である。しかし、その各構成要素に付随する時間的指示は、一般には単一の時間フレームを一意に指定しない。
 \end{quote}
-この直観を数学に移す際には、少なくとも次の五段階を区別しなければならない。
+したがって、時間フレームそのものが不定なのではない。また、現在全体がどのフレームに属するかを問うことを出発点ともしない。本稿で不定性の担い手となるのは、空間的現在を構成する各自由度の時間的指示である。
+この直観を数学に移す際には、少なくとも次の六段階を区別しなければならない。
 \begin{enumerate}
   \item 時空座標の同時局在不能性。
-  \item フレーム添字を忘れた現在情報による次状態の同定不能性。
+  \item 各構成要素の時間的指示が鋭いフレーム値へ還元されない可能性。
+  \item 時間的指示を忘れた空間記録による次状態の同定不能性。
   \item 時計の観測結果としての操作的離散化。
   \item フレーム間に標準的・可逆的な継続が存在しないという断絶。
   \item 観測者境界を介した非可逆過程の反復としての流れ。
@@ -99,8 +104,9 @@
 \begin{itemize}
   \item DFR の交換関係と時空不確定性：既存理論。
   \item Tomita--Takesaki モジュラー流：既存の作用素環論。
-  \item 観測情報の商と lumpability 条件：確率過程として厳密に定式化可能。
+  \item 時間的指示を忘れる観測商と lumpability 条件：確率過程として厳密に定式化可能。
   \item 離散時計 POVM と量子インストゥルメント：標準的な量子測定論の形式。
+  \item 時間的指示空間 $\Ind(I)$ と鋭い指示の埋込み $\delta:I\to\Ind(I)$：本稿で採用する追加構造。
   \item これらを時空のフレーム生成論として統合すること：本稿の提案。
   \item DFR スペクトル上のフラクタル力学や螺旋収束：追加力学を必要とする予想的部分。
 \end{itemize}
@@ -136,14 +142,14 @@ DFR 量子時空では、座標を可換な数ではなく自己共役演算子 
 標準 DFR 模型はむしろ完全 Poincar\'e 対称性を重視し、基礎的な量子時空自体には空間反転・時間反転を含む反射対称性を要求する\cite{DFR1995}。したがって時間の向は、状態、境界条件、粗視化、観測過程などの追加構造から導入しなければならない。
 \end{remark}
 
-\subsection{$Q$ のスペクトルと球面成分}
+\subsection{\texorpdfstring{$Q$}{Q} のスペクトルと球面成分}
 反対称テンソル $Q^{\mu\nu}$ を電場型成分 $\bm e$ と磁場型成分 $\bm m$ に分けると、Lorentz 不変量は概略的に
 \begin{equation}
  I_1=\bm m^2-\bm e^2,\qquad I_2=\bm e\cdot\bm m
 \end{equation}
 で記述される。標準 DFR の中心スペクトル $\Sigma$ は二成分を持ち、各成分は $TS^2$ と同相である\cite{DFR1995}。$S^2\simeq\CP^1$ の複素座標を用いることは可能であるが、そこに収縮流や螺旋流が存在することは DFR の静的スペクトル構造からは従わない。後述する螺旋収束は、$\Sigma$ 上の追加力学として導入される。
 
-\section{現在を「空間的真理の集合」として定義する}
+\section{現在を「空間的構成と時間的指示」として定義する}
 
 \subsection{観測文脈}
 全観測量を含む von Neumann 代数を $\M$ とし、観測者がアクセスできる部分代数を $\N\subseteq\M$ とする。ここで観測者とは人間の意識ではなく、系と環境の間に設定された操作的境界である。
@@ -156,84 +162,209 @@ DFR 量子時空では、座標を可換な数ではなく自己共役演算子 
 として定義する。$\N$ はアクセス可能な観測代数、$\omega$ は $\N$ 上の状態、$\mathfrak I=\{\mathcal I_a\}_{a\in\mathsf A}$ は観測結果 $a$ に対応する量子インストゥルメントである。
 \end{definition}
 
-時計を表す POVM を $\{E_n\}_{n\in I}$ とする。$I$ は有限集合、$\Z$、または $\mathbb N$ としてよい。$E_n\geq0$、$\sum_nE_n=1$ であり、$E_n$ は「観測されたフレームが $n$ である」という効果を表す。
+時間フレームのラベル集合を $I$ とし、有限集合、$\Z$、または $\mathbb N$ としてよい。可換な時計代数を
+\begin{equation}
+ \Clk:=\ell^\infty(I)
+\end{equation}
+とし、その正規状態空間を
+\begin{equation}
+ \Ind(I):=\St_{\mathrm n}(\Clk)
+ \label{eq:indication-space}
+\end{equation}
+と書く。$\Ind(I)$ の元はフレーム番号そのものではなく、時計に対する時間的指示を表す。各 $n\in I$ には評価状態
+\begin{equation}
+ \delta_n(f)=f(n),
+ \qquad f\in\Clk
+\end{equation}
+が対応し、鋭いフレーム指示の埋込み
+\begin{equation}
+ \delta:I\longrightarrow\Ind(I),
+ \qquad n\longmapsto\delta_n
+ \label{eq:sharp-embedding}
+\end{equation}
+を得る。
 
-\begin{definition}[フレーム不定な現在]
-状態 $\omega$ における現在の空間的真理集合を
+\subsection{時間的指示空間の位相・距離・計算可能性}
+$I$ が有限または可算である本稿の設定では、$\ell^\infty(I)$ の正規状態はその前双対 $\ell^1(I)$ の確率ベクトルと同一視できる。すなわち
 \begin{equation}
- \Cur(\omega;\N_{\mathrm{sp}})
- :=\{p\in\Proj(\N_{\mathrm{sp}})\mid \omega(p)=1\}
- \label{eq:current}
+ \Ind(I)
+ \cong
+ \Delta(I)
+ :=\left\{p=(p_n)_{n\in I}\in\ell^1(I)\ \middle|\
+ p_n\geq0,\ \sum_{n\in I}p_n=1\right\}.
+ \label{eq:indication-simplex}
 \end{equation}
-とする。ここで $\N_{\mathrm{sp}}\subseteq\N$ は空間的にアクセス可能な部分代数である。さらに
+この同一視のもとで、$\delta_n$ は確率単体の頂点である。$\Ind(I)$ には前双対のノルム位相または弱位相 $\sigma(\ell^1,\ell^\infty)$ を入れられる。本稿では操作的識別可能性を測るため、全変動距離
 \begin{equation}
- 0<\omega(E_n)<1
- \quad\text{となる }n\text{ が複数存在する}
- \label{eq:frameindef}
+ d_{\mathrm{TV}}(p,q)
+ :=\frac12\sum_{n\in I}|p_n-q_n|
+ \label{eq:indication-tv}
 \end{equation}
-とき、この現在を\emph{フレーム不定}と呼ぶ。
+を基本とする。
+
+\begin{definition}[指示の非鋭さ]
+$p\in\Ind(I)$ の鋭い指示集合からの距離を
+\begin{equation}
+ s(p)
+ :=\inf_{n\in I}d_{\mathrm{TV}}(p,\delta_n)
+ =1-\sup_{n\in I}p_n
+ \label{eq:sharpness-defect}
+\end{equation}
+と定め、\emph{非鋭さ}と呼ぶ。$s(p)=0$ であることと $p\in\delta(I)$ であることは同値である。
 \end{definition}
 
-式\eqref{eq:current}は「空間的に真」を射影命題の確率一として表現し、式\eqref{eq:frameindef}はその真理が単一の時計結果に属していないことを表す。実際の測定では確率一を閾値 $1-\varepsilon$ に緩めてもよい。
+$s(p)$ は最も有力な単一フレームからの偏差を測り、Shannon エントロピーは重みが複数フレームへどの程度広がるかを測るため、両者は異なる非鋭さの指標である。有限 $I$ ではこれらは通常の有限次元確率単体上の量となり、可算 $I$ ではエントロピーが無限となる場合も許す。
 
-\subsection{商としての現在}
-より古典的な表示では、フレームごとの状態空間を $\Omega_n$ として
+計算可能性を論じるには、$I$ の有効な番号付けと確率ベクトルの表現を固定しなければならない。本稿では、有限台の有理確率ベクトル列 $(p^{(k)})_{k\in\mathbb N}$ を計算して
 \begin{equation}
- \Omega=\bigsqcup_{n\in I}\Omega_n
+ \lVert p-p^{(k)}\rVert_1\leq2^{-k}
+ \label{eq:computable-indication}
 \end{equation}
-を考える。観測者が取得する空間記録の空間を $X$ とし、フレーム添字を忘れる観測写像
+とできるとき、$p$ を\emph{計算可能な時間的指示}と呼ぶ。この性質と、独立同分布模型なら積測度 $p^{\mathbb N}$、一般の時計過程なら別途指定した経路測度に関して、時計記録列が Martin--L\"of ランダムであることは区別されるべきである。前者は一時点測度または確率ベクトルの記述可能性、後者は経路測度に相対的な個別標本路の性質である。
+
+同様に、単独の点 $p$ の通常の Hausdorff 次元を非鋭さと同一視することはできない。アルゴリズム的次元を用いる場合には、$p$ の選ばれた二進名、または時計記録の無限列に対して定義する必要があり、その値は採用する計算可能表現と符号化に依存する\cite{Reimann2004,Lutz2003,Mayordomo2002}。したがって本稿では、非鋭さ $s(p)$、計算可能性、標本路のランダムネス、アルゴリズム的次元を互いに独立な量として扱う。
+
+\begin{definition}[フレーム抽出規則]
+写像 $r:\Ind(I)\to I$ が
 \begin{equation}
- \pi:\Omega\longrightarrow X,
- \qquad \pi(n,\xi)=x
+ r\circ\delta=\id_I
+ \end{equation}
+を満たすとき、$r$ を\emph{フレーム抽出規則}と呼ぶ。非鋭い指示からどのフレームを選ぶかは $r$ に依存するため、本稿では標準的または物理的に選好された $r$ の存在を仮定しない。
+\end{definition}
+
+現在を構成する粒子・局在自由度の添字集合を $P$、それらの観測可能な空間的関係を $R_{\mathrm{sp}}$ とする。各 $p\in P$ に、時計応答を表す正規単位的正写像
+\begin{equation}
+ \Gamma_p:\Clk\longrightarrow\N
+\end{equation}
+を対応させ、状態 $\omega$ における $p$ の時間的指示を
+\begin{equation}
+ \iota_p:=\omega\circ\Gamma_p\in\Ind(I)
+ \label{eq:temporal-indication}
+\end{equation}
+と定める。$e_n\in\Clk$ を $n$ の指示関数とすれば
+\begin{equation}
+ E_n^{(p)}:=\Gamma_p(e_n),
+ \qquad
+ \iota_p(n):=\iota_p(e_n)=\omega(E_n^{(p)})
+ \label{eq:component-clock}
+\end{equation}
+であり、$\{E_n^{(p)}\}_{n\in I}$ は構成要素 $p$ に付随する時計 POVM を与える。
+
+\begin{definition}[空間的真理]
+状態 $\omega$ における空間的真理集合を
+\begin{equation}
+ \Cur(\omega;\N_{\mathrm{sp}})
+ :=\{e\in\Proj(\N_{\mathrm{sp}})\mid \omega(e)=1\}
+ \label{eq:current}
+\end{equation}
+とする。ここで $\N_{\mathrm{sp}}\subseteq\N$ は空間的にアクセス可能な部分代数である。
+\end{definition}
+
+実際の測定では式\eqref{eq:current}の確率一を閾値 $1-\varepsilon$ に緩めてもよい。
+
+\begin{definition}[現在の構成]
+現在の構成を、概念的に
+\begin{equation}
+ \Present(\omega)
+ :=\bigl(P,R_{\mathrm{sp}},\{\iota_p\}_{p\in P}\bigr)
+ \label{eq:present-configuration}
+\end{equation}
+と表す。$P$ と $R_{\mathrm{sp}}$ は空間的に確定した構成を、$\{\iota_p\}$ はその各構成要素に付随する時間的指示を表す。ここで $(P,R_{\mathrm{sp}})$ は、$\Cur(\omega;\N_{\mathrm{sp}})$ に属する空間的命題によって観測的に支持される構成として理解する。
+\end{definition}
+
+\begin{definition}[時間的指示不定性]
+構成要素 $p\in P$ の時間的指示が
+\begin{equation}
+ \iota_p\notin\delta(I)
+ \label{eq:indication-indefinite}
+\end{equation}
+を満たすとき、$p$ は\emph{時間的指示不定}であるという。操作的には、例えば
+\begin{equation}
+ 0<\iota_p(n)<1
+ \quad\text{となる }n\text{ が複数存在する}
+ \label{eq:nonsharp-indication}
+\end{equation}
+ならば式\eqref{eq:indication-indefinite}が成り立つ。現在の構成要素の少なくとも一部がこの条件を満たすとき、現在は\emph{時間的指示不定性を持つ}という。
+\end{definition}
+
+不定なのは集合 $I$ やフレーム $F_n$ そのものではない。また $\iota_p$ はフレーム番号 $n_p$ ではなく、鋭い指示 $\delta_{n_p}$ へ還元されるとは限らない構造である。本稿が仮定しないのは
+\begin{equation}
+ \iota_p
+ \xmapsto{\text{標準的な }r}
+ n_p\in I
+ \label{eq:no-unique-frame-from-indication}
+\end{equation}
+という一意で選好された抽出である。したがって、背後の追加変数として大域的割当 $n:P\to I$ が存在しないとまでは主張しない。
+
+\begin{remark}[認識論と存在論]
+式\eqref{eq:indication-indefinite}は、背後に鋭い値があるが観測者が知らないという認識論的解釈とも、時間的指示自体が非鋭いという存在論的解釈とも両立しうる。本稿が最低限主張するのは、現在の操作的構成から一意なフレーム値を回収できることが保証されない、ということである。
+\end{remark}
+
+\subsection{時間的指示を忘れる空間記録}
+完全な構成の空間を
+\begin{equation}
+ \Omega
+ :=\{\zeta=(P,R_{\mathrm{sp}},\iota,\xi)\}
+\end{equation}
+と概念的に表す。ここで $\iota=\{\iota_p\}_{p\in P}$ は時間的指示族、$\xi$ はその他の内部自由度である。観測者が取得する空間記録の空間を $X$ とし、時間的指示と内部自由度を忘れる観測写像
+\begin{equation}
+ \pi_{\mathrm{sp}}:\Omega\longrightarrow X,
+ \qquad
+ \pi_{\mathrm{sp}}(P,R_{\mathrm{sp}},\iota,\xi)
+ =(P,R_{\mathrm{sp}})=x
  \label{eq:forget}
 \end{equation}
-を置く。同じ $x$ を与える全状態
+を置く。同じ $x$ を与えるファイバー
 \begin{equation}
- \pi^{-1}(x)=\{(n,\xi)\mid \pi(n,\xi)=x\}
+ \pi_{\mathrm{sp}}^{-1}(x)
+ =\{\zeta\in\Omega\mid\pi_{\mathrm{sp}}(\zeta)=x\}
 \end{equation}
-が、「空間的には同一だが、どのフレームかは不定」という現在のファイバーである。
+は、空間的構成は同一だが、時間的指示または内部自由度が異なりうる完全構成の族である。
 
-\section{現在情報から次フレームを同定できない条件}
+各 $\iota_p$ が鋭く $\iota_p=\delta_{n_p}$ と表せる特殊な場合には、フレーム割当 $n:P\to I$ を回収できる。しかし本稿はこの鋭い表示を一般には仮定しない。
+
+\section{空間的現在から次構成を同定できない条件}
 
 \subsection{予測可能性と lumpability}
-現在の完全状態 $\omega=(n,\xi)\in\Omega$ から次状態空間 $Y$ への遷移を Markov 核
+現在の完全構成 $\zeta\in\Omega$ から次の観測記録または構成の空間 $Y$ への遷移を Markov 核
 \begin{equation}
  K:\Omega\times\mathcal B(Y)\longrightarrow[0,1]
 \end{equation}
-で表す。観測者が知るのは $\omega$ ではなく $x=\pi(\omega)$ だけである。したがって、空間記録だけに依存する予測核 $\bar K$ が存在するかが問題となる。
+で表す。観測者が知るのは $\zeta$ ではなく $x=\pi_{\mathrm{sp}}(\zeta)$ だけである。したがって、空間記録だけに依存する予測核 $\bar K$ が存在するかが問題となる。
 
-\begin{theorem}[フレーム忘却による予測の同定条件]
+\begin{theorem}[時間的指示忘却による予測の同定条件]
 観測可能な核
 \begin{equation}
  \bar K:X\times\mathcal B(Y)\longrightarrow[0,1]
 \end{equation}
-が存在し、すべての $\omega\in\Omega$ と $B\in\mathcal B(Y)$ に対して
+が存在し、すべての $\zeta\in\Omega$ と $B\in\mathcal B(Y)$ に対して
 \begin{equation}
- K(\omega,B)=\bar K(\pi(\omega),B)
+ K(\zeta,B)=\bar K(\pi_{\mathrm{sp}}(\zeta),B)
  \label{eq:factor}
 \end{equation}
-が成り立つための必要十分条件は、$K$ が $\pi$ の各ファイバー上で一定、すなわち
+が成り立つための必要十分条件は、$K$ が $\pi_{\mathrm{sp}}$ の各ファイバー上で一定、すなわち
 \begin{equation}
- \pi(\omega)=\pi(\omega')
+ \pi_{\mathrm{sp}}(\zeta)=\pi_{\mathrm{sp}}(\zeta')
  \quad\Longrightarrow\quad
- K(\omega,\cdot)=K(\omega',\cdot)
+ K(\zeta,\cdot)=K(\zeta',\cdot)
  \label{eq:lumpability}
 \end{equation}
 となることである。
 \end{theorem}
 
 \begin{proof}
-式\eqref{eq:factor}が成り立てば、同じ $x$ を持つ $\omega,\omega'$ に対して右辺が一致するので式\eqref{eq:lumpability}を得る。逆に式\eqref{eq:lumpability}が成り立つなら、各 $x\in\pi(\Omega)$ について任意の $\omega_x\in\pi^{-1}(x)$ を選び、$\bar K(x,B):=K(\omega_x,B)$ と定義できる。ファイバー上の一定性により、この定義は代表元の選択に依存しない。
+式\eqref{eq:factor}が成り立てば、同じ $x$ を持つ $\zeta,\zeta'$ に対して右辺が一致するので式\eqref{eq:lumpability}を得る。逆に式\eqref{eq:lumpability}が成り立つなら、各 $x\in\pi_{\mathrm{sp}}(\Omega)$ について任意の $\zeta_x\in\pi_{\mathrm{sp}}^{-1}(x)$ を選び、$\bar K(x,B):=K(\zeta_x,B)$ と定義できる。ファイバー上の一定性により、この定義は代表元の選択に依存しない。
 \end{proof}
 
-\begin{corollary}[次フレームの非同定可能性]
-ある $\omega,\omega'$ が同一の空間記録を与えるにもかかわらず、次フレーム分布が異なるならば、現在の空間情報だけから次フレーム分布を一意に構成することはできない。
+\begin{corollary}[次構成の非同定可能性]
+ある $\zeta,\zeta'$ が同一の空間記録を与えるにもかかわらず、次の観測記録または構成の分布が異なるならば、現在の空間情報だけからその分布を一意に構成することはできない。
 \end{corollary}
 
-これは「計算能力が不足している」という意味の予測困難ではない。入力情報が同じ観測値へ商化されているため、予測規則そのものが観測情報上へ降下しないのである。ただし、フレームについて事前分布 $\mu(n\mid x)$ を別に与えれば、混合予測
+これは「計算能力が不足している」という意味の予測困難ではない。異なる時間的指示または内部自由度が同じ空間記録へ商化されているため、予測規則そのものが観測情報上へ降下しないのである。ただし、ファイバー上の事前分布 $\mu(\dd\zeta\mid x)$ を別に与えれば、混合予測
 \begin{equation}
  K_\mu(B\mid x)
- =\sum_n\int_{\Omega_n}K((n,\xi),B)\,\mu(\dd\xi,n\mid x)
+ =\int_{\pi_{\mathrm{sp}}^{-1}(x)}
+ K(\zeta,B)\,\mu(\dd\zeta\mid x)
 \end{equation}
 は構成できる。したがって「条件付き確率が存在しない」と一般に断言するのではなく、\emph{事前分布に依存しない一意な予測が存在しない}と述べるのが正確である。
 
@@ -244,7 +375,7 @@ DFR 量子時空では、座標を可換な数ではなく自己共役演算子 
  =\bar\Phi\circ\mathbb E_{\N_{\mathrm{next}}}
  \label{eq:quantumlump}
 \end{equation}
-となる必要がある。式\eqref{eq:quantumlump}が破れると、捨てられたフレーム自由度が次状態へ影響し、現在の観測代数は力学的に閉じない。これは量子版の非 lumpability である。
+となる必要がある。式\eqref{eq:quantumlump}が破れると、空間部分代数では識別されない時間的指示または内部自由度が次状態へ影響し、現在の観測代数は力学的に閉じない。これは量子版の非 lumpability である。
 
 \section{観測不能性から離散性へ}
 
@@ -267,7 +398,7 @@ DFR の $\lambda_P$ は局在限界の自然な尺度を与えるが、$\tau=\la
 観測者 $\mathfrak O$ に対して、可算な時計 POVM $\{E_n\}$ と正数 $\tau$ が存在し、観測可能な時間記録は $t_n=n\tau$ によってラベル付けされる。
 \end{axiom}
 
-この公理のもとで「フレーム」は物理的実体の最小断片というより、まず観測・記録可能な時間セルである。存在論的離散性を主張するためには、異なる時計や観測文脈に対しても同じ $\tau$ とフレーム構造が再現されることを示さなければならない。
+この公理のもとで「フレーム」は物理的実体の最小断片というより、まず観測・記録可能な時間セルである。時計の出力集合が離散的であることと、各構成要素の時間的指示 $\iota_p$ が鋭いことは別である。離散的な $I$ 上でも、$\iota_p$ は複数の出力に非零重みを持ちうる。存在論的離散性を主張するためには、異なる時計や観測文脈に対しても同じ $\tau$ とフレーム構造が再現されることを示さなければならない。
 
 \section{フレーム間の断絶：二層圏による定式化}
 
@@ -295,7 +426,9 @@ $\Frame$ では隣接フレーム間に選好された射がなくても、$\Pro
 が存在しうる。記号 $\rightsquigarrow$ は、決定論的写像ではなく確率的または量子的過程であることを表す。
 
 \subsection{断絶の強さ}
-\begin{longtable}{>{\raggedright\arraybackslash}p{28mm}>{\raggedright\arraybackslash}p{48mm}>{\raggedright\arraybackslash}p{63mm}}
+\begin{center}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{45mm}>{\raggedright\arraybackslash}p{58mm}}
 \toprule
 段階 & 数学的状態 & 意味 \\
 \midrule
@@ -305,7 +438,8 @@ $\Frame$ では隣接フレーム間に選好された射がなくても、$\Pro
 構造的断絶 & 内部圏に標準射がなく、外部過程のみ存在 & フレーム間接続が観測者境界に依存 \\
 絶対的断絶 & いかなる過程圏でも射がない & 流れを定義できず、本稿の目的には強すぎる \\
 \bottomrule
-\end{longtable}
+\end{tabular}
+\end{center}
 本稿が採用するのは、主として観測的断絶と構造的断絶である。
 
 \section{観測者と時間流}
@@ -330,7 +464,7 @@ $\M$ を von Neumann 代数、$\omega$ を忠実正規状態とする。Tomita--
 \subsection{観測者が与えるもの}
 観測者 $\mathfrak O=(\N,\omega,\mathfrak I)$ の役割は三つに分解される。
 \begin{enumerate}
-  \item $\N$ が、何を現在情報として残し、何をフレーム自由度として捨てるかを決める。
+  \item $\N$ が、どの空間的関係と時間的指示応答を現在情報として残し、どの内部自由度を捨てるかを決める。
   \item $\omega$ が、モジュラー流と期待値を決める。
   \item $\mathfrak I$ が、離散的記録、条件付け、および非可逆な状態更新を与える。
 \end{enumerate}
@@ -492,8 +626,12 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 時空座標代数は式\eqref{eq:dfr}型の交換関係を満たし、時空局在に非零の相補的制約が存在する。
 \end{axiom}
 
-\begin{axiom}[現在のフレーム不定性]
-観測可能な現在は空間部分代数 $\N_{\mathrm{sp}}$ 上では確定命題を持つが、時計 POVM に関しては式\eqref{eq:frameindef}を満たす。
+\begin{axiom}[空間的現在]
+観測可能な現在は、構成要素の集合 $P$ と空間的関係 $R_{\mathrm{sp}}$ を持ち、空間部分代数 $\N_{\mathrm{sp}}$ 上では式\eqref{eq:current}の確定命題を持つ。
+\end{axiom}
+
+\begin{axiom}[時間的指示不定性]
+各構成要素 $p\in P$ には時間的指示 $\iota_p\in\Ind(I)$ が付随する。一般には $\iota_p$ が鋭い指示の像 $\delta(I)$ に属することを仮定せず、少なくとも一部の構成要素について式\eqref{eq:indication-indefinite}が成立する。
 \end{axiom}
 
 \begin{axiom}[操作的離散化]
@@ -501,7 +639,7 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 \end{axiom}
 
 \begin{axiom}[非 lumpability]
-完全状態の遷移は、フレーム添字を忘れる観測写像のファイバー上で一定ではない。
+完全構成の遷移は、時間的指示と内部自由度を忘れる観測写像 $\pi_{\mathrm{sp}}$ のファイバー上で一定ではない。
 \end{axiom}
 
 \begin{axiom}[観測者境界]
@@ -526,12 +664,12 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 
 \section{条件付き導出}
 
-\begin{proposition}[空間的真理とフレーム不定性]
-非可換時空公理と現在のフレーム不定性公理のもとで、同一の空間的真理集合 $\Cur(\omega;\N_{\mathrm{sp}})$ に複数の時計フレーム成分が対応しうる。
+\begin{proposition}[空間的確定性と時間的指示不定性]
+非可換時空、空間的現在、および時間的指示不定性の各公理のもとで、空間的真理集合 $\Cur(\omega;\N_{\mathrm{sp}})$ が確定していても、その構成要素の時間的指示 $\iota_p$ は鋭いフレーム値へ還元されない場合がある。
 \end{proposition}
 
-\begin{proposition}[次フレームの非同定可能性]
-現在のフレーム不定性と非 lumpability のもとで、空間的現在だけに依存する事前分布非依存の次フレーム予測核は存在しない。
+\begin{proposition}[次構成の非同定可能性]
+時間的指示の忘却と非 lumpability のもとで、空間的現在だけに依存する事前分布非依存の次記録または次構成の予測核は存在しない。
 \end{proposition}
 
 \begin{proposition}[離散フレームの断絶]
@@ -554,11 +692,11 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 \begin{equation}
 \begin{split}
  &\text{非可換局在制約}
- \;\Longrightarrow\;
- \text{空間的真理とフレーム不定性の両立}
+ +\text{空間的に確定した現在}
+ +\text{時間的指示不定性}
  \\
- &\xRightarrow{\text{忘却・非 lumpability}}
- \text{次フレームの非同定可能性}
+ &\xRightarrow{\text{指示の忘却・非 lumpability}}
+ \text{次記録・次構成の非同定可能性}
  \\
  &\xRightarrow{\text{離散時計}}
  \text{操作的に離散なフレーム}
@@ -590,10 +728,10 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 \end{equation}
 を仮定することができる。
 
-しかし現実の観測更新は情報を捨てるため、厳密な同型\eqref{eq:adjunction}よりも、Markov 圏、豊穣圏、profunctor、lax 随伴などの弱い構造が適切である可能性が高い。空間情報から時間過程への変換 $G$ は、フレーム添字の忘却により一意でなく、観測者の状態または事前分布でパラメータ化される。このため「時空の随伴性」は完成した定理というより、次の研究課題を指示する原理である。
+しかし現実の観測更新は情報を捨てるため、厳密な同型\eqref{eq:adjunction}よりも、Markov 圏、豊穣圏、profunctor、lax 随伴などの弱い構造が適切である可能性が高い。空間情報から時間過程への変換 $G$ は、構成要素の時間的指示を忘れることにより一意でなく、観測者の状態またはファイバー上の事前分布でパラメータ化される。このため「時空の随伴性」は完成した定理というより、次の研究課題を指示する原理である。
 
 \begin{conjecture}[観測者相対的 lax 随伴]
-構造的観測者 $\mathfrak O$ ごとに、空間的現在から過程的予測への対応 $G_{\mathfrak O}$ が存在し、厳密な Hom 集合同型ではなく、確率順序または情報順序に豊穣化された lax 随伴をなす。laxity のずれが、フレーム不定性と予測不能性の定量値を与える。
+構造的観測者 $\mathfrak O$ ごとに、空間的現在から過程的予測への対応 $G_{\mathfrak O}$ が存在し、厳密な Hom 集合同型ではなく、確率順序または情報順序に豊穣化された lax 随伴をなす。laxity のずれが、忘却された時間的指示と予測不能性の定量値を与える。
 \end{conjecture}
 
 \section{観測者は「流れの原因」か}
@@ -614,7 +752,7 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
   \item 具体的な時空代数 $\A_{\mathrm{st}}$ と表現 Hilbert 空間。
   \item 物質場代数 $\A_{\mathrm{field}}$ および合成代数。
   \item 忠実正規状態または重み $\omega$。
-  \item 時計 POVM $\{E_n\}$ と刻み $\tau$ の力学的起源。
+  \item 時間的指示空間 $\Ind(I)$ の有効表現、応答写像 $\Gamma_p$、時計 POVM $\{E_n^{(p)}\}$、および刻み $\tau$ の力学的起源。
   \item インストゥルメント $\{\mathcal I_a\}$ と環境相互作用。
   \item $Q$ のスペクトル上に作用するスケール半群 $\mathcal R_s$。
   \item 連続 Lorentz 対称性と操作的離散フレームの整合条件。
@@ -624,21 +762,27 @@ DFR の $\Sigma\simeq TS^2\times\{\pm1\}$ は球面成分を持つため、$\CP^
 \subsection{反証可能な方向}
 理論が単なる比喩に留まらないためには、以下の量を計算しなければならない。
 \begin{itemize}
-  \item フレーム条件付きエントロピー $H(F_{n+1}\mid\N_n)$。
+  \item 各時間的指示の非鋭さ $s(\iota_p)=1-\sup_n\iota_p(n)$ と、分布の広がりを測るエントロピー
+  \begin{equation}
+   H(\iota_p):=-\sum_{n\in I}\iota_p(n)\log\iota_p(n),
+  \end{equation}
+  ただし $0\log0=0$ とする。
+  \item $\iota_p$ の $\ell^1$ における計算可能性と、時計記録列の Martin--L\"of ランダムネスまたはアルゴリズム的次元。これらは同一の性質ではなく、後二者には標本路の測度と有効符号化の指定が必要である。
+  \item 次記録の条件付きエントロピー $H(a_{n+1}\mid\N_n)$。
   \item lumpability の破れを測る距離
   \begin{equation}
    \delta_{\mathrm{lump}}
-   :=\sup_{\pi(\omega)=\pi(\omega')}
-   \lVert K(\omega,\cdot)-K(\omega',\cdot)\rVert_{\mathrm{TV}}.
+   :=\sup_{\pi_{\mathrm{sp}}(\zeta)=\pi_{\mathrm{sp}}(\zeta')}
+   \lVert K(\zeta,\cdot)-K(\zeta',\cdot)\rVert_{\mathrm{TV}}.
   \end{equation}
   \item 量子版では、縮約後チャネル間の diamond norm または相対エントロピー損失。
   \item スケール写像の固有値、複素臨界指数、アトラクター次元。
   \item 時計分解能 $\tau$ に依存する相関関数と、その連続極限。
 \end{itemize}
-$\delta_{\mathrm{lump}}=0$ なら、フレーム添字を忘れても予測は閉じ、本理論が想定する断絶は現れない。逆に $\delta_{\mathrm{lump}}>0$ は、空間的現在だけでは次フレームの力学が閉じないことの定量的指標となる。
+$\delta_{\mathrm{lump}}=0$ なら、時間的指示と内部自由度を忘れても予測は空間記録上で閉じ、本理論が想定する観測的断絶は現れない。逆に $\delta_{\mathrm{lump}}>0$ は、空間的現在だけでは次の観測記録または構成の力学が閉じないことの定量的指標となる。
 
 \subsection{局所的非同定可能性から統計的安定性へ}
-非 lumpability は、一つの現在記録から次フレームの分布を一意に同定できないことを意味するが、長い観測記録の経験平均が安定しないことまでは意味しない。この区別は、局所的な予測不能性と巨視的な統計法則が両立する機序を考えるうえで重要である。
+非 lumpability は、一つの空間的現在から次の観測記録または構成の分布を一意に同定できないことを意味するが、長い観測記録の経験平均が安定しないことまでは意味しない。この区別は、局所的な予測不能性と巨視的な統計法則が両立する機序を考えるうえで重要である。
 
 具体的なインストゥルメントと初期状態が、観測結果列
 \begin{equation}
@@ -655,7 +799,7 @@ $\delta_{\mathrm{lump}}=0$ なら、フレーム添字を忘れても予測は�
 が成り立つ\cite{Birkhoff1931}。これは独立同分布を要求する通常の大数則より広く、フレーム間に相関が残る場合にも適用可能である。
 
 \begin{proposition}[エルゴード的巨視安定性]
-観測インストゥルメントが生成する経路測度がシフト不変かつエルゴード的であるなら、各フレームの結果が現在の観測代数から一意に予測できなくても、可積分な観測量の時間平均は式\eqref{eq:frameergodic}の意味で状態平均へ収束する。
+観測インストゥルメントが生成する経路測度がシフト不変かつエルゴード的であるなら、各時点の結果が空間的現在から一意に予測できなくても、可積分な観測量の時間平均は式\eqref{eq:frameergodic}の意味で状態平均へ収束する。
 \end{proposition}
 
 したがって本枠組みは、\emph{局所的な非同定可能性と長期的な統計安定性の共存}を記述しうる。ただし、エルゴード性は非 lumpability、innovation、あるいは粗視化の非可逆性だけからは従わない。複数の不変成分、長距離相関、またはフラクタルな間欠性が残る場合、極限は初期成分に依存し、収束速度の低下や通常とは異なる極限定理が生じうる。ゆえにエルゴード性は本稿の結論ではなく、具体的模型ごとに検証すべき追加力学である。
@@ -665,6 +809,9 @@ $\delta_{\mathrm{lump}}=0$ なら、フレーム添字を忘れても予測は�
   \item DFR の中心変数 $Q^{\mu\nu}$ を動的にする一貫した作用または量子チャネルは存在するか。
   \item $TS^2$ 上の追加力学を Poincar\'e 共変性と両立させられるか。
   \item 時計 POVM の離散性は観測者依存か、それとも全観測者に共通する不変量か。
+  \item 時間的指示 $\iota_p$ の非鋭さを、認識論的混合と存在論的非鋭さのどちらとして識別できるか。
+  \item 各 $\iota_p$ から大域的な鋭い割当 $n:P\to I$ を回収できる条件は何か。
+  \item 非鋭さ、計算可能性、標本路のランダムネス、およびアルゴリズム的次元の間に、具体的な時計模型でどのような制約が成立するか。
   \item モジュラー時間と物理的固有時の対応を、どの状態族で証明できるか。
   \item フラクタル四則の非対称性を、単なる粗視化依存性ではなく基礎的な物理量として定義できるか。
   \item フレーム断絶と相対論的因果性、局所可換性、no-signalling 条件を同時に満たせるか。
@@ -673,23 +820,24 @@ $\delta_{\mathrm{lump}}=0$ なら、フレーム添字を忘れても予測は�
 
 \section{結論}
 
-本稿は、「現在が空間的に真でありながら、どのフレームに属するかは不定である」という直観を、観測代数とフレーム忘却写像によって定式化した。現在の空間情報から次フレームを予測できるか否かは、遷移核が忘却写像のファイバー上で一定になか、すなわち lumpability を満たすかによって判定できる。非 lumpability の場合、次フレームは単に確率的であるだけでなく、現在の観測情報のみからは一意に同定できない。
+本稿は、現在を、粒子・局在自由度間の空間的関係が確定した構成 $\Present=(P,R_{\mathrm{sp}},\{\iota_p\})$ として定式化した。時間フレーム集合 $I$ や現在全体が不定なのではない。各構成要素に付随する時間的指示 $\iota_p\in\Ind(I)$ が、鋭い指示 $\delta_{n_p}$ へ一般には還元されないことが、本稿の時間的指示不定性である。この主張は、一意なフレーム割当が存在しないと断言するものではなく、現在の操作的構成からその割当を直接回収できることを仮定しないという中間的立場である。
+
+現在の空間情報から次の観測記録または構成を予測できるか否かは、遷移核が時間的指示を忘れる写像 $\pi_{\mathrm{sp}}$ のファイバー上で一定か、すなわち lumpability を満たすかによって判定できる。非 lumpability の場合、次構成は単に確率的であるだけでなく、現在の空間記録のみからは事前分布に依存せず一意に同定できない。
 
 一方、観測不能性から時間の存在論的離散性が自動的に従うわけではない。離散フレームを得るには、離散的時計 POVM、スペクトル間隙、または有限分解能の記録機構が必要である。また、フレームが絶対的に無関係なら流れも構成できないため、断絶は「内部に標準的継続がないが、外部の過程圏には観測者依存の遷移がある」という二層構造として定義した。
 
 時間流は、モジュラー流などのフレーム内部の可逆発展と、観測者境界におけるインストゥルメントの非可逆更新を合成することで顕在化する。したがって観測者は意識として時間を創るのではなく、代数、状態、境界、記録の組として、潜在流を離散的な現在系列へ翻訳する。フラクタル四則は、この系列に自己相似的なスケール構造、収束、情報忘却、非対称性を与える追加力学として位置付けられる。
 
-さらに、観測結果列が不変かつエルゴード的な経路測度を持つ具体的模型では、各フレームの局所的な非同定可能性にもかかわらず、観測量の長時間平均は状態平均へ収束しうる。この統計的安定性は非 lumpability から自動的に従うものではなく、不変状態と混合性を含む追加力学の検証課題である。
+さらに、観測結果列が不変かつエルゴード的な経路測度を持つ具体的模型では、各時点の局所的な非同定可能性にもかかわらず、観測量の長時間平均は状態平均へ収束しうる。この統計的安定性は非 lumpability から自動的に従うものではなく、不変状態と混合性を含む追加力学の検証課題である。
 
 最終的な統一像は、
 \begin{equation*}
  \boxed{
  \begin{gathered}
- \text{時空非可換性}
+ \text{空間的に確定した現在}
+ +\text{構成要素の時間的指示不定性}
  \;\Rightarrow\;
- \text{フレーム不定な現在}
- \;\Rightarrow\;
- \text{観測商上の非同定可能性},\\
+ \text{指示忘却商上の非同定可能性},\\
  \text{離散時計}+\text{観測者境界}
  \;\Rightarrow\;
  \text{断絶したフレームの外部的接続},\\
@@ -786,6 +934,23 @@ Wiley, 2014.
 M.~L.~Lapidus and M.~van Frankenhuijsen,
 \textit{Fractal Geometry, Complex Dimensions and Zeta Functions}, 2nd ed.,
 Springer, 2013.
+
+\bibitem{Reimann2004}
+J.~Reimann,
+\textit{Computability and Fractal Dimension},
+Ph.D. thesis, Ruprecht--Karls--Universit\"at Heidelberg, 2004.
+
+\bibitem{Lutz2003}
+J.~H.~Lutz,
+``The Dimensions of Individual Strings and Sequences,''
+\textit{Information and Computation} \textbf{187} (2003), 49--79.
+\href{https://doi.org/10.1016/S0890-5401(03)00187-1}{doi:10.1016/S0890-5401(03)00187-1}.
+
+\bibitem{Mayordomo2002}
+E.~Mayordomo,
+``A Kolmogorov Complexity Characterization of Constructive Hausdorff Dimension,''
+\textit{Information Processing Letters} \textbf{84} (2002), 1--3.
+\href{https://doi.org/10.1016/S0020-0190(02)00343-5}{doi:10.1016/S0020-0190(02)00343-5}.
 
 \end{thebibliography}
 
