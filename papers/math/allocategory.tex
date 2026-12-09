@@ -1,0 +1,971 @@
+% !TeX program = lualatex
+\documentclass[11pt,a4paper]{article}
+% =====================================================================
+%  AlloCategory / AlloBool  --  Tangent Category を軸とした他力論理の代数的基礎
+%  他力数学シリーズ第3弾（2026年10月）
+%  改訂版 v4：AlloCategory と Tangent Category の関係再定義
+%          冪零度数の特化と一般化の可能性を明確化
+%          【修正点】Ext¹判定基準の空虚性を明記、ℓの定義補正、コラッツの「被覆完了と読み出しコスト」を明文化
+% =====================================================================
+\usepackage{luatexja-fontspec}
+\setmainfont{Libertinus Serif}[
+  BoldFont={Libertinus Serif Bold},
+  ItalicFont={Libertinus Serif Italic},
+  BoldItalicFont={Libertinus Serif Bold Italic}
+]
+\setsansfont{Libertinus Sans}
+\setmonofont{Latin Modern Mono}
+\setmainjfont{Harano Aji Mincho}
+\setsansjfont{Harano Aji Gothic}
+\setmonojfont{Harano Aji Gothic}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage[warnings-off={mathtools-overbracket,mathtools-colon}]{unicode-math}
+\setmathfont{Libertinus Math}
+\usepackage{tikz-cd}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[margin=24mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{hyperxmp}
+\allowdisplaybreaks
+
+% ---------------- マクロ ----------------
+\newcommand{\Nerve}{\operatorname{Nerve}}
+\newcommand{\Real}{\operatorname{Real}}
+\newcommand{\Ima}{\operatorname{Im}}
+\newcommand{\Rea}{\operatorname{Re}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\forces}{\Vdash}
+\newcommand{\Probe}{\mathfrak{p}}
+\newcommand{\Col}{\operatorname{Col}}
+\newcommand{\Con}{\operatorname{Con}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcommand{\ZFC}{\mathsf{ZFC}}
+\newcommand{\IRDL}{\mathsf{IRDL}}
+\newcommand{\Cat}{\mathbf{Cat}}
+\newcommand{\Set}{\mathbf{Set}}
+\newcommand{\Nat}{\mathbb{N}}
+\newcommand{\FinSet}{\mathbf{FinSet}}
+\newcommand{\Ring}{\mathbf{Ring}}
+\newcommand{\CRing}{\mathbf{CRing}}
+\newcommand{\Bool}{\mathbf{Bool}}
+\newcommand{\CommAlg}{\mathbf{CommAlg}}
+\newcommand{\Vect}{\mathbf{Vect}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\Auto}{\ensuremath{\mathsf{auto}}}
+\newcommand{\Allo}{\ensuremath{\mathsf{allo}}}
+\newcommand{\Tcat}{\mathcal{T}}
+\newcommand{\Ccat}{\mathcal{C}}
+\newcommand{\Dcat}{\mathcal{D}}
+\newcommand{\AlloCat}{\mathsf{Allocat}}
+\newcommand{\Tan}{\mathsf{Tan}}
+\newcommand{\Spec}{\operatorname{Spec}}
+\newcommand{\Proj}{\operatorname{Proj}}
+\newcommand{\Hom}{\operatorname{Hom}}
+\newcommand{\Ext}{\operatorname{Ext}}
+\newcommand{\Tor}{\operatorname{Tor}}
+\newcommand{\Der}{\operatorname{Der}}
+\newcommand{\Weil}{\mathsf{Weil}}
+
+\theoremstyle{definition}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{conjecture}[theorem]{Conjecture}
+
+% ==================== ドキュメント開始 ====================
+\begin{document}
+\title{\textbf{AlloBool と AlloCategory}\\[2mm]
+\large Tangent Category を軸とした他力論理の代数的基礎（改訂版 v4）}
+\author{千葉将臣}
+\date{2026-10-23}
+
+\maketitle
+
+\begin{abstract}
+本稿では、Boolean 環 $B$ と $B$-加群 $M$ による平方零拡大 $B\ltimes M$ を AlloBool として定式化し、その冪等元および平方零元の構造と、影成分の導分性を検討する。この設定では冪零根基が $M$ に一致し、被約化が商として基底 $B$ を回復する。さらに、冪零核をもつ一般の可換環拡大でも冪等元が一意に持ち上がること、および Boolean 商をもつ標数 $2$ の冪零拡大が分裂することを示す。平方零持ち上げに現れる導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造も記述する。指数の有限ビット符号化では、影の長さが条件の下で $2$-進付値に一致することを示す。tangent category との構造的関係を考察し、AlloCategory から tangent category への左随伴の存在は作業仮説として提示する。コラッツ予想については軌道の決定性、個別の有限検証、一様な証明保証を区別する。停止時間との対応など、概念的対応の一部は既存定理の帰結ではなく、今後の検討対象として位置づける。
+\end{abstract}
+
+\tableofcontents
+
+% ===========================================================================
+\section{序論：他力概念の再定着}\label{sec:intro}
+% ===========================================================================
+
+数学的証明は形式体系の内部で構成される一方、その体系の意味づけや整合性の検討にはメタ理論との区別が関わる。不完全性定理や真理定義不能性に関する諸結果は、この区別の重要性を示している。本稿では、形式体系とその外部との関係を、平方零拡大および圏論的構造を用いて記述する可能性を検討する。
+
+直観主義論理およびパラコンシステント論理は、それぞれ構成的証明や矛盾を含む体系での推論を研究してきた。本稿の関心はそれらの代替体系を提案することではなく、真理値対象に付加される平方零成分を通じて、基底に還元されない構造を記述することにある。
+
+本稿では、自力構造を冪等元によって特徴づけられる基底 $B$ として扱い、他力構造を平方零拡大 $B\ltimes M$ として表す。ここで加群 $M$ を厚み、または影の成分と呼ぶ。この用語法のもとで、冪等元が基底から回復されること、および厚みが基底とは異なる方向の情報を担うことを以下で示す。
+
+\subsection{他力数学と既存研究の関係}
+
+本稿の構想は、Cockett--Cruttwell の tangent category 理論\cite{CC2014}と、接束関手 $T$、射影 $p$、零切断 $s$、canonical flip $c$ などの構造を共有する。平方零拡大 $B\ltimes M$ は、接構造を備えた圏における対象の一例として比較の対象となる。
+
+両者の目的は異なる。Tangent category は微分幾何の圏論的抽象化を目的とするのに対し、本稿の AlloCategory は、平方零の厚みを通じて基底に還元されない成分を記述する枠組みとして提案する。したがって、両者の関係は単なる包含としてではなく、どの構造を保持し、どの構造を付加するかという観点から検討する。
+
+本稿では、他力性の判定候補として、接構造の零切断 $s_X:X\to TX$ の非同型性および拡大の非分裂性を取り上げる。これらは異なる構造に属する条件であり、相互の同値性は仮定しない。特に、$B$ を基底とする加群拡大では $B$ が自由 $B$-加群であるため $\Ext^1_B(B,I)=0$ となる。この事実は、Ext に基づく判定候補が当該設定では自明化することを示す。
+
+\subsection{平方零特化の留保}
+
+本論文では、\textbf{平方零（二乗零）に特化}して AlloBool を定義する。
+一般の AlloCategory は任意の冪零指数を許容し、Weil 代数 $B[\varepsilon]/(\varepsilon^{n+1})$
+を対象に含めることができる。これは tangent category と同じく、高次無限小を扱える。
+
+しかし、本論文では平方零に特化する。理由は四つある。
+\begin{enumerate}[label=(\Allo.\arabic*)]
+\item \textbf{最小の他力単位}：$\jmath^2=0$ は「一度の観測では残存し、二度で消滅」する最小の他力構造であり、他力性の「原子」と見なせる。
+\item \textbf{時間の階層化の起点}：冪零塔 $A_n=B[\jmath]/(\jmath^{n+1})$ は、平方零を基底とした拡張である。平方零が「一次元」、$\jmath^2$ が「二次元」と読める。
+\item \textbf{計算の明晰さ}：$\Ima(z)$ が単一の係数として現れ、導分 $\Ima(zw)$ が Leibniz 則を満たす。$n\geq 2$ では虚部が複数成分に分裂し、測度としての明快さを失う。
+\item \textbf{他力性の判定が明快}：$\jmath^2=0$ と $\jmath^2=\jmath$（冪等・多値論理）の対比は、平方零の場合に最も鮮明である。度数が高くなるとこの二分法が曖昧になる。
+\end{enumerate}
+
+したがって、AlloBool は一般論ではなく、\textbf{他力性の最小単位}としての平方零特化である。
+一般の冪零度数への拡張は可能だが、それが「有益かどうか」は別問題であり、
+今後の課題として留保する。
+
+\subsection{本文の構成}
+
+本論文の構成を述べる。\S\ref{sec:prelim} では予備知識として、
+平方零拡大と Boolean 環の基本性質を確認する。
+\S\ref{sec:allobool} で AlloBool を定義し、その基本定理（冪等元の内在的回復、
+爆発律の検出器、$\mathrm{Im}$ の導分構造）を証明する。
+\S\ref{sec:tangent} では AlloCategory と tangent category の関係を再定義し、
+自力化（自動正規化）としての位置づけを示す。
+\S\ref{sec:length} で開放性の代数的実装と、影の長さ $\ell$ の候補を提示し、同節で冪零塔への持ち上げによる有限な指数符号化の例も検討する。
+\S\ref{sec:discussion} で既存研究（Hewitt, Belnap, da Costa）との比較を行い、
+さらにタオのコラッツ結果を「測度論的測器の限界」として再解釈する。
+付録では素鎖上の Presburger 算術の解釈を示す。
+
+% ===========================================================================
+\section{予備：平方零拡大と Boolean 環}\label{sec:prelim}
+% ===========================================================================
+
+本節では後続の議論に必要となる代数的基本事実を集める。
+証明は標準的であり、詳細は例えば Atiyah--Macdonald \cite{AM} や
+Mac Lane \cite{ML} を参照されたい。
+
+\subsection{Boolean 環の標数}
+
+\begin{definition}
+可換環 $B$ が\textbf{Boolean}であるとは、すべての $x\in B$ に対して $x^2=x$ が成り立つこととする。
+\end{definition}
+
+\begin{proposition}[Boolean 環の基本性質]\label{prop:boolean-basics}
+$B$ を Boolean 環とする。このとき以下が成り立つ。
+\begin{enumerate}[label=(\roman*)]
+\item $x+x=0$ （標数 2）。
+\item $x\vee y := x+y+xy$ は論理和を与える。
+\item $\neg x := 1+x$ は否定を与え、$x\wedge\neg x = 0$ かつ $x\vee\neg x = 1$。
+\item $x\leq y \iff xy=x$ は半順序を定め、$B$ は有界分配束となる。
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i) $2x=x+x=(x+x)^2=x^2+x^2+x^2+x^2=4x^2=4x$ である。
+従って $2x=4x$ から $2x=0$ を得る。
+他の部分は直接計算で確認される。
+\end{proof}
+
+したがって、以後 Boolean 環は自動的に標数 2 を満たすことが保証される。
+この仮定は $\mathrm{Allo}(B)$ の性質（特に $z^2=\Rea(z)$）に不可欠である。
+
+\subsection{平方零拡大（Square-Zero Extension）}
+
+\begin{definition}
+環 $B$ と $B$-加群 $M$ が与えられたとき、
+$$A := B \oplus M$$
+に成分ごとの加法と、
+$$(a,m)(c,n) := (ac,\ an+cm)$$
+なる乗法を入れる。この $A$ を $B$ の\textbf{自明拡大}（trivial extension）あるいは
+\textbf{平方零拡大}（square-zero extension）といい、$B\ltimes M$ と書く。
+\end{definition}
+
+\begin{lemma}\label{lem:square-zero}
+$A=B\ltimes M$ において、任意の $m\in M\cong 0\oplus M$ について $m^2=0$。
+また $A$ の任意の元 $z=a+m$（$a\in B, m\in M$）に対し $z^2=a^2+2am$。
+$B$ が標数 2 の Boolean 環なら $z^2=a$。
+\end{lemma}
+\begin{proof}
+$(0,m)^2=(0,0)=(0)$.
+$(a,m)^2=(a^2, 2am)=(a^2,0)$ since $2am=0$.
+$B$ が Boolean なら $a^2=a$。
+\end{proof}
+
+この拡大には自然な射影 $\pi:A\twoheadrightarrow B$（$(a,m)\mapsto a$）と切断 $\iota:B\hookrightarrow A$
+（$a\mapsto(a,0)$）が存在し、短完全列 $0\to M\to A\xrightarrow{\pi}B\to 0$ を与える。
+
+\begin{proposition}[平方零拡大への持ち上げと導分]\label{prop:square-zero-lift}
+$R,B$ を可換単位環、$a:R\to B$ を環準同型、$M$ を $B$-加群とする。
+$R$ に $a$ を通じた $B$-加群構造を入れる。
+このとき、次の集合の間に自然な全単射がある：
+$$
+\{\,\phi\in\Hom_{\CRing}(R,B\ltimes M)\mid \pi\circ\phi=a\,\}
+\cong \Der_a(R,M),
+$$
+ここで $\Der_a(R,M)$ は、加法的写像 $D:R\to M$ で
+$D(rs)=a(r)D(s)+a(s)D(r)$ を満たすものの集合である。
+対応は $\phi(r)=(a(r),D(r))$ によって与えられる。
+\end{proposition}
+\begin{proof}
+$\pi\circ\phi=a$ より、各 $r\in R$ に対して一意な $D(r)\in M$ が
+$\phi(r)=(a(r),D(r))$ と書ける。$\phi$ の加法性から $D$ は加法的であり、
+乗法性から $D(rs)=a(r)D(s)+a(s)D(r)$ を得る。
+逆に、この条件を満たす $D$ について、Leibniz 則から $D(1)=D(1\cdot1)=2D(1)$、従って $D(1)=0$ である。
+よって $r\mapsto(a(r),D(r))$ は単位的環準同型で、その射影は $a$ である。これらの対応は互いに逆である。
+\end{proof}
+
+\begin{proposition}[導分空間の Kähler 微分による表示]\label{prop:derivations-kahler}
+上の設定で、$M$ は $a$ を通じて $R$-加群とみなす。このとき自然な同型
+$$
+\Der_a(R,M)\cong
+\Hom_B\!\left(\Omega^1_{R/\mathbb{Z}}\otimes_R B,M\right)
+$$
+が成り立つ。
+\end{proposition}
+\begin{proof}
+導分の普遍性により、$\mathbb{Z}$-導分 $R\to M$ は $R$-線形写像 $\Omega^1_{R/\mathbb{Z}}\to M$ と自然に対応する。$M$ の $R$-作用は $a$ を通じたものなので、随伴性から
+$$
+\Hom_R(\Omega^1_{R/\mathbb{Z}},M)
+\cong \Hom_B(\Omega^1_{R/\mathbb{Z}}\otimes_R B,M)
+$$
+を得る。
+\end{proof}
+
+特に、$R$ 自身が Boolean 環なら $\Omega^1_{R/\mathbb{Z}}=0$ である。実際、普遍導分 $d$ について各 $x\in R$ は $x=x^2$ を満たすため、$dx=d(x^2)=2x\,dx=0$ となる。微分加群は元 $dx$ で生成されるので消滅し、任意の係数加群への導分も零である。この表示は導分空間の普遍的な記述であり、それ自体を他力性の尺度とはみなさない。
+
+% ===========================================================================
+\section{AlloBool：平方零拡大に基づく真理値代数}\label{sec:allobool}
+% ===========================================================================
+
+\subsection{定義}
+
+\begin{definition}[AlloBool]\label{def:allobool}
+$B$ を Boolean 環、$M$ を $B$-加群とする。
+このとき\textbf{AlloBool} $\mathrm{Allo}(B,M)$ を以下のように定義する：
+\begin{align*}
+\mathrm{Allo}(B,M) &:= B\ltimes M \\
+\Rea(a+m) &:= a, \qquad \Ima(a+m) := m \\
+\neg(a+m) &:= (1-a)+m = 1+(a+m)
+\end{align*}
+$M=B$ の場合、$\mathrm{Allo}(B):=\mathrm{Allo}(B,B)$ と略記し、
+生成元 $\jmath:=(0,1)$ を用いて $B[\jmath]/(\jmath^2)$ と書く。
+\end{definition}
+
+次の性質のうち R1 と R4 は任意の $B$-加群 $M$ について成り立つ。$M$ に標準的な生成元があるとは限らないため、影の生成元を使う R2 は $M=B\neq0$ の場合に限る。また、平方零性は任意の厚み成分について成り立つ。
+\begin{enumerate}[label=(R\arabic*)]
+\item[R1.] $\iota:B\hookrightarrow\mathrm{Allo}(B,M)$ は環準同型（実部の埋め込み）。
+\item[R2.] $M=B\neq0$ の場合、$\jmath=(0,1)\neq 0$ かつ $\Rea(\jmath)=0$（影の生成元）。
+\item[R3.] 任意の $m\in M$ について $(0,m)^2=0$。特に $M=B$ なら $\jmath^2=0$。
+\item[R4.] $(a+m)(c+n)=(ac)+(an+cm)$（$B$-双線形な拡張）。
+\end{enumerate}
+これらの性質は、平方零拡大 $B\ltimes M$ の乗法の定義から得られる。以下では、厚み成分の積を零とする条件を外した場合に、冪等元や平方零元の特徴づけがどのように変化するかを例で確認する。
+
+\subsection{基本定理}
+
+\begin{theorem}[冪等元の内在的回復]\label{thm:idempotent}
+$A=\mathrm{Allo}(B,M)$ において、
+$$\{\,z\in A \mid z^2=z\,\} = \iota(B) = \{\,a+0 \mid a\in B\,\}.$$
+すなわち、$A$ の冪等元は $B$ の冪等元と一対一に対応し、
+厚み $M$ は新しい値を生成しない。
+\end{theorem}
+\begin{proof}
+$z=a+m$（$a\in B, m\in M$）とし、$z^2=z$ を仮定する。
+補題 \ref{lem:square-zero} より $z^2=a$（$B$ が Boolean かつ標数 2 なので）。
+したがって $a=a+m$、故に $m=0$。逆に $a\in B$ なら $a^2=a$。
+\end{proof}
+
+この結果によれば、平方零拡大では冪等元が基底から一意に回復され、加群 $M$ は新たな冪等値ではなく平方零成分を与える。これは、矛盾を独立の真理値として表現する多値論理とは異なる代数的構成である。本稿では、この差異を他力構造の特徴として扱う。
+
+この冪等元の対応は、平方零拡大に限られない。
+
+\begin{proposition}[冪零核に沿う冪等元の一意持ち上げ]\label{prop:idempotent-lifting}
+可換環の短完全列
+$$
+0\longrightarrow I\longrightarrow E\xrightarrow{\pi}B\longrightarrow0
+$$
+をとり、ある $r\geq1$ について $I^r=0$ とする。このとき $\pi$ は冪等元の集合
+$$
+\operatorname{Idem}(E):=\{e\in E:e^2=e\}\longrightarrow\operatorname{Idem}(B)
+$$
+の間の全単射を誘導する。特に $B$ が Boolean 環なら、$E$ の冪等元は商の各元に対してちょうど一つずつ存在する。
+\end{proposition}
+\begin{proof}
+まず $K^2=0$ の場合を示す。商で冪等な元 $\bar x$ の持ち上げ $x\in E$ をとり、$\delta=x^2-x\in K$ とおく。$y:=-(2x-1)\delta\in K$ とすれば、$y^2=0$ かつ $(2x-1)^2=1+4\delta$ なので
+$$
+(x+y)^2-(x+y)=\delta+(2x-1)y+y^2=0.
+$$
+従って持ち上げが存在する。二つの冪等な持ち上げ $e,e'$ に対して $e'=e+y$（$y\in K$）と書けば、$0=(e')^2-e'=(2e-1)y$ であり、$(2e-1)^2=1$ から $y=0$ を得るので一意である。
+
+一般の冪零核については、$r=1$ なら $I=0$ で結論は明らかである。$r\geq2$ では、商列 $E/I^{k+1}\to E/I^k$ の核 $I^k/I^{k+1}$ が $k\geq1$ で平方零であることを用い、$k=1,\ldots,r-1$ についてこの結果を順に適用する。
+\end{proof}
+
+ただし、この全単射は一般に環準同型による切断を与えない。例えば $\mathbb{Z}/4\to\mathbb{Z}/2$ では冪等元は商の各冪等元から一意に持ち上がるが、環準同型の切断は存在しない。
+
+\begin{corollary}[標数 $2$ の Boolean 商をもつ拡大の分裂]\label{cor:boolean-char2-extension}
+$B$ を Boolean 環とし、可換 $\mathbb{F}_2$-代数の全射 $\pi:E\twoheadrightarrow B$ の核 $I$ が冪零であるとする。このとき $\pi$ は $\mathbb{F}_2$-代数として切断をもつ。
+\end{corollary}
+\begin{proof}
+命題~\ref{prop:idempotent-lifting} により、各 $b\in B$ に対して $b$ の冪等な持ち上げ $s(b)\in E$ が一意に存在する。$E$ は標数 $2$ なので、冪等元 $e,f\in E$ に対して $e+f$ と $ef$ も冪等である。従って一意性から
+$$
+s(b+c)=s(b)+s(c),\qquad s(bc)=s(b)s(c).
+$$
+また $s(1)=1$ である。よって $s:B\to E$ は単位的 $\mathbb{F}_2$-代数準同型であり、$\pi\circ s=\id_B$ を満たす。
+\end{proof}
+
+\begin{theorem}[古典的検査と導分]\label{thm:derivation}
+$A=\mathrm{Allo}(B,M)$ において、
+\begin{enumerate}[label=(\alph*)]
+\item $\pi(z)=z^2=\Rea(z)$（$B$ が Boolean かつ標数 2 のとき）。
+\item $\Ima(z^2)=0$。
+\item $\Ima(zw)=\Rea(z)\Ima(w)+\Ima(z)\Rea(w)$（Leibniz 則）。
+\item $z\wedge\neg z = (0,\Ima(z))\in B\ltimes M$。
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a), (b) は補題 \ref{lem:square-zero} から。
+(c) は直接計算：
+\begin{align*}
+zw &= (a+m)(c+n) = ac+(an+cm) \\
+\Ima(zw) &= an+cm = \Rea(z)\Ima(w)+\Ima(z)\Rea(w).
+\end{align*}
+(d) は $z\wedge\neg z = z(1+z) = z+z^2 = (0,m)=(0,\Ima(z))$ から従う。
+\end{proof}
+
+(c) は $\Ima$ が $\Rea$ に沿う導分であることを示す。
+したがって「影を測る」という操作は、代数的には導分そのものである。
+(d) により、$z\wedge\neg z=0$ であることと影成分 $\Ima(z)$ が零であることが同値となる。したがって、この代数モデルでは矛盾に対応する成分を平方零成分として記録できる。
+
+\begin{corollary}[爆発律の検出器]\label{cor:explosion-detect}
+$A=\mathrm{Allo}(B,M)$ において、
+$$\ker(z\mapsto z^2) = \{\,z\in A \mid z^2=0\,\} = \{\,m\in M\,\} \cong M.$$
+すなわち、平方零元の集合は $M$ と同一視され、
+これが影の空間を内在的に特徴づける。
+\end{corollary}
+
+\begin{proposition}[冪零根基による基底の回復]\label{prop:reduction}
+$B$ を Boolean 環、$M$ を $B$-加群、$A=B\ltimes M$ とする。
+$A$ の冪零根基を $\mathrm{Nil}(A):=\{x\in A\mid x^r=0\text{ for some }r\geq 1\}$ とおくと、
+$$\mathrm{Nil}(A)=0\oplus M,\qquad A_{\mathrm{red}}:=A/\mathrm{Nil}(A)\cong B.$$
+この同型は射影 $\pi:A\to B$ が誘導する。
+\end{proposition}
+\begin{proof}
+$a+m\in A$ が冪零なら、その射影 $a\in B$ も冪零である。
+Boolean 環では $a^2=a$ なので、$a$ が冪零であることから $a=0$ を得る。
+逆に、任意の $m\in M$ は平方零である。従って $\mathrm{Nil}(A)=0\oplus M=\ker\pi$ であり、
+第一同型定理から $A/\mathrm{Nil}(A)\cong B$ が従う。
+\end{proof}
+この命題は、既に $A$ が Boolean 環の平方零拡大として与えられている場合に、商 $A_{\mathrm{red}}$ として基底を回復できることを示す。冪零根基が代数的に特定できることは、その成分が意味上「外部由来」であることを単独で示すものではない。
+
+\subsection{反例：R3 を除いた場合}
+
+R3（$\jmath^2=0$）が不可欠であることを示すために、
+これを満たさない反例を検討する。
+
+\begin{example}[$B\times B$ 反例]\label{ex:counter}
+$B$ を Boolean 環とし、$A':=B\times B$（成分ごとの演算）とする。
+$\iota(a)=(a,a)$、$\jmath:=(0,1)$ と置く。このとき：
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+要件 & $B\ltimes B$ & $B\times B$ \\
+\midrule
+R1（$\iota$ が環準同型） & 成立 & 成立 \\
+R2（$\jmath\neq 0$, $\Rea(\jmath)=0$） & 成立 & 成立 \\
+R3（$\jmath^2=0$） & 成立 & \textbf{不成立}（$\jmath^2=\jmath$） \\
+R4（双線形） & 成立 & 成立 \\
+\bottomrule
+\end{tabular}
+\end{center}
+$A'$ における冪等元は $(0,0),(0,1),(1,0),(1,1)$ の四つであり、
+$|B|=2$ なのに四値になる。これは「同じ値の根が増える」のではなく、
+冪等元の個数が基底の場合より増加し、平方零拡大とは異なる値構造を与える。
+さらに $\ker(z\mapsto z^2)=\{0\}$ となり、影を測る窓が閉じる。
+\end{example}
+
+この例では、平方零拡大 $B\ltimes B$ は基底 $B$ の冪等元を保ちながら平方零成分を加える。一方、直積 $B\times B$ は冪等元の集合を拡張する。したがって、両構成は異なる代数的性質を表し、用途に応じて区別される。
+
+\subsection{最小記述}
+
+AlloBool の代数的構成と主要な性質を次にまとめる。
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.3\textwidth}p{0.6\textwidth}@{}}
+\toprule
+\textbf{対象} & $\mathrm{Allo}(B,M) := B\ltimes M$（平方零拡大） \\
+\textbf{基盤} & $B$ = Boolean 環（標数 2）、$M$ = $B$-加群 \\
+\textbf{生成} & 唯一の要件：$M$ を一つ選ぶ \\
+\textbf{導分との対応} & $\pi\circ\phi=a$ を満たす射 $\phi:R\to B\ltimes M$ は $a$-導分 $R\to M$ に対応（命題~\ref{prop:square-zero-lift}） \\
+\textbf{定理} & 冪等元 = $\iota(B)$（内在的に回復） \\
+& $z^2 = \Rea(z)$、$\Ima(z^2)=0$ \\
+& $\Ima(zw) = \Rea(z)\Ima(w)+\Ima(z)\Rea(w)$ \\
+& $z\wedge\neg z = (0,\Ima(z))$、$z\wedge\neg z=0 \iff \Ima(z)=0$ \\
+\textbf{反例} & $B\times B$ は R1,R2,R4 を満たすが R3 を満たさない \\
+& $\implies$ 冪等元 4、$\ker=0$、検出器壊れる \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ===========================================================================
+\section{Tangent Category との再定義：自力化と他力性の判定}\label{sec:tangent}
+% ===========================================================================
+
+前節の AlloBool の構造（実部・虚部、平方零、導分）は、
+特定の環に限定されない圏論的パターンを隠している。
+その一般理論は、Cockett--Cruttwell による\textbf{tangent category}の枠組みに含まれるが、
+両者の関係は「AlloCategory が tangent category の特殊例である」ではなく、
+\textbf{「tangent category が AlloCategory の自力化として得られる」}と反転して記述される。
+
+\subsection{Tangent Category の定義}
+
+\begin{definition}[Cockett--Cruttwell \cite{CC2014}]\label{def:tangent-cat}
+\textbf{Tangent category}とは、有限極限をもつ圏 $\mathcal{C}$ に、
+以下の構造を付けたものである。
+\begin{itemize}[nosep]
+\item 関手 $T:\mathcal{C}\to\mathcal{C}$（接束関手）；
+\item 射影自然変換 $p:T\Rightarrow\mathrm{Id}$；
+\item 零切断自然変換 $s:\mathrm{Id}\Rightarrow T$；
+\item 各ファイバー $T_X:=p_X^{-1}$ 上の加法 $+:T_X\times T_X\to T_X$、零 $0_X:X\to T_X$；
+\item canonical flip $c:T^2\Rightarrow T^2$（二階接ベクトルの入れ替え）；
+\end{itemize}
+これらが公理（$p\circ s=\mathrm{id}$、加法の結合性・可換性、flip の整合性など）を満たすこと。
+microlinearity は本稿では構造データに含めず、必要に応じて別途課す追加条件とする。
+\end{definition}
+
+この定義は、微分幾何における接束の圏論的抽象化である。
+重要なのは、$T$ が「厚み」を表し、$s$ が「厚みのない部分」（自力）を表す点だ。
+tangent category は任意の冪零指数を許容する。Weil 代数 $W=k[\varepsilon]/(\varepsilon^{n+1})$
+に対する関手 $X^W$ が対象となり、$\varepsilon^{n+1}=0$ の度数 $n$ は任意である。
+
+\subsection{AlloCategory の再定義}
+
+AlloBool の圏論的一般化として、以下を定義する。
+
+\begin{definition}[AlloCategory]\label{def:allocat}
+\textbf{AlloCategory}とは、有限積をもつ圏 $\mathcal{C}$ に、
+以下の構造を付けたものである。
+\begin{enumerate}[label=(\Allo.\arabic*)]
+\item 関手 $\Allo:\mathcal{C}\to\mathcal{C}$（他力化関手、例：$B\mapsto B\ltimes M$）；
+\item 射影自然変換 $\pi:\Allo\Rightarrow\mathrm{Id}$；
+\item 切断自然変換 $\iota:\mathrm{Id}\Rightarrow\Allo$；
+\item $\pi\circ\iota=\mathrm{id}$；
+\end{enumerate}
+これらを満たすものをいう。
+可換環の平方零拡大の例では、$A:=\Allo(B)$、$I:=\ker(\pi_B)$ とおくと、
+$0\to I\to A\xrightarrow{\pi_B}B\to 0$ は短完全列となる。
+この短完全列の記法は可換環の例に限り、一般の有限積圏に対する定義には含めない。
+Tangent category との最大の違いは、
+\textbf{flip $c$ や microlinearity を要求しない}点である。
+AlloCategory は「反復可能性を前提としない厚み」を扱える。
+\end{definition}
+
+以下で $\AlloCat$ はこのような構造を対象とする圏を表す。射は有限積を保つ関手 $F:\mathcal{C}\to\mathcal{D}$ で、構造を厳密に保つもの、すなわち $F\circ\Allo=\Allo'\circ F$、$F\pi=\pi'F$、$F\iota=\iota'F$ を満たすものとする。$\Tan$ は、直前の定義に従う有限極限をもつ tangent category と構造を保つ関手からなる圏とする。忘却関手 $U:\Tan\to\AlloCat$ は $(\mathcal{C},T,p,s,\ldots)$ を $(\mathcal{C},\Allo=T,\pi=p,\iota=s)$ に送り、ファイバー加法や flip などの追加構造を忘れる。
+
+代表的な例を挙げる。
+
+\begin{example}[AlloCategory の例]\label{ex:allocat-examples}
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{可換環の反対圏}：$R\mapsto R[\epsilon]/(\epsilon^2)$ が誘導する関手を考える。
+      定数部分環の包含と $\epsilon\mapsto0$ の増強は、反対圏では向きが逆になり、分裂する自然変換を与える。
+\item \textbf{滑らかな多様体の圏}：$M\mapsto TM$（接束）。$s$ は零切断。
+      多様体は allo-対象（$TM$ は一般に $M$ と非同型）。
+\item \textbf{SDG のモデル}：Weil infinitesimal $D=\{d\mid d^2=0\}$ を用いる。
+      $\mathrm{Allo}(B)$ は $B^D$ に対応。高次の $D_n=\{d\mid d^{n+1}=0\}$ も許容。
+\end{enumerate}
+\end{example}
+
+AlloBool $B\ltimes B$ 自体は一般には Boolean 環ではないため、$B\mapsto B\ltimes B$ は Boolean 環の圏上の自己関手ではない。包含関手 $J:\Bool\hookrightarrow\CRing$ に沿う相対モナドとしてなら、この構成を次のように定式化できる。
+
+\begin{proposition}[Boolean 環の包含に沿う相対モナド]\label{prop:relative-monad-allo}
+$J:\Bool\hookrightarrow\CRing$ を包含関手とする。$T:\Bool\to\CRing$ を
+$$
+T(B)=B\ltimes B,\qquad T(f)(b,m)=(f(b),f(m))
+$$
+で定め、$\eta_B:J(B)\to T(B)$ を $\eta_B(b)=(b,0)$ とする。任意の環準同型 $f:J(A)\to T(B)$ に対し、冪等元の定理により一意な Boolean 環準同型 $\bar f:A\to B$ が存在して $f=\eta_B\circ\bar f$ と書ける。そこで
+$$
+f^*:=T(\bar f):T(A)\to T(B),\qquad
+f^*(a,m)=(\bar f(a),\bar f(m))
+$$
+と定めると、次の相対 Kleisli 則が成り立つ：
+$$
+f^*\circ\eta_A=f,\qquad
+\eta_A^*=\id_{T(A)},\qquad
+g^*\circ f^*=(g^*\circ f)^*
+$$
+（最後の式では $f:J(A)\to T(B)$、$g:J(B)\to T(C)$）。従って $(T,\eta,(-)^*)$ は $J$ に沿う相対モナドである。
+\end{proposition}
+\begin{proof}
+$A$ の各元は冪等元なので、その像 $f(a)$ は $B\ltimes B$ の冪等元である。定理~\ref{thm:idempotent} により、これらはすべて $B\oplus0$ に属する。従って $f$ は一意に $\eta_B$ を経由し、因子 $\bar f:A\to B$ は環準同型である。各 Boolean 環準同型 $u:A\to B$ に対して $T(u)=u\ltimes u$ は環準同型となる。
+
+定義から $f^*\eta_A=T(\bar f)\eta_A=\eta_B\bar f=f$ であり、$\eta_A$ の因子は恒等写像なので $\eta_A^*=T(\id_A)=\id_{T(A)}$ である。さらに $g=\eta_C\bar g$ と書けば、自然性から $g^*f=T(\bar g)\eta_B\bar f=\eta_C\bar g\bar f$ となる。従って両辺の相対 Kleisli 拡張はそれぞれ $T(\bar g)T(\bar f)$ と $T(\bar g\bar f)$ で一致する。
+\end{proof}
+
+この相対モナドは、Boolean 環上の平方零拡大の関手的構造を記述するものであり、Boolean 環からの導分は零であるため、非自明な導分持ち上げを与えるものではない。また、AlloCategory から tangent category への随伴の存在を含意しない。
+
+\subsection{自力化：Tangent Category 構造の自由付加}
+
+以下では、明示した忘却関手 $U$ に左随伴が存在するかを作業仮説として提示する。
+
+\begin{conjecture}[自由 tangent 構造の随伴]\label{conj:free-tangent-adjunction}
+忘却関手 $U:\Tan\to\AlloCat$ が左随伴 $L:\AlloCat\to\Tan$ を持つ：
+$$L \dashv U.$$
+このとき $L$ は各 AlloCategory に対し、接構造を備えた対象への普遍的な射を与える。
+\end{conjecture}
+
+この随伴の存在だけから $L$ が反射子であることや、誘導モナド $UL$ の冪等性は従わない。さらに $U$ が充満忠実である場合にはじめて、$L$ は反射を与え、モナド $\mathbb{S}:=UL$ は $\mathbb{S}^2\cong\mathbb{S}$ を満たす。この反射子性は、上の随伴予想より強い別個の仮説である。
+
+これとは別に、命題\ref{prop:reduction}の被約化 $A\mapsto A_{\mathrm{red}}$ は、可換環の圏から被約環の充満部分圏への反射を与える。これは環準同型に関する普遍性であり、AlloCategory から tangent category への反射子の存在を含意しない。また、$A_{\mathrm{red}}\cong B$ という回復は本稿の平方零拡大の設定に限られ、他力成分の意味上の由来を定めるものではない。
+
+\subsection{他力性の測度候補}
+
+随伴 $L\dashv U$ が存在する場合、その単位 $\eta_X:X\to UL(X)$ は $X$ から自由 tangent 構造への普遍射を与える。$\eta_X$ の非同型性は自由付加による変化を示すが、$U$ の充満忠実性がない限り、反射部分圏への非所属を意味しない。
+
+\begin{remark}[他力性の測度候補]\label{prop:allo-measure}
+$\eta_X$ の非同型性を、自由 tangent 構造を付加した際の変化を示す指標として用いることができる。ただし、これだけで allo-性の尺度が定まるわけではなく、非同型性そのものも数値的な量ではない。数量化には対象圏に応じた不変量を別途定義する必要がある。
+\end{remark}
+
+この候補は、余単位 $\eps$ の非同型性を開放性の指標とする考え方と構造的な類似をもつ。両者を同一の現象として扱うには、関手・随伴および対象圏の関係を明示する必要がある。
+
+反射子性が別途成り立つ場合、冪等性 $\mathbb{S}^2\cong\mathbb{S}$ は反射後の対象が再度の反射で同型を保つことを意味するが、反射の過程に関する情報を保存するとは限らない。この点は、過程や履歴の保持を重視する本稿の枠組みとの間に緊張を生じさせる。商写像からなる冪零塔 $\cdots\twoheadrightarrow A_2\xrightarrow{q_2}A_1\xrightarrow{q_1}A_0$ を用いて各段階を記録する方法は一つの候補であるものの、この塔と随伴の単位との対応は未確立であり、今後の課題である。
+
+\subsection{他力性の代数的判定：Ext¹の空虚性と Z/4 例}
+
+本稿では、他力性の判定候補として拡大の分裂性を検討する。ただし、$\Ext^1$ が分類するのは指定された加群圏における加群拡大であり、環拡大の分裂性とは区別される。
+
+\begin{definition}[加群拡大による判定候補]\label{def:allo-criterion}
+$B$-加群の短完全列 $0\to I\to E\to Q\to 0$ が与えられたとき、その分裂性は対応する類 $[E]\in\Ext^1_B(Q,I)$ の消滅によって判定される。この分裂性を他力性と結び付けるには、対象とする拡大の圏および基準対象 $Q$ を明示する必要がある。
+\end{definition}
+
+本稿の AlloBool は $B\ltimes M$ として定義され、加法群および $B$-加群として基底と厚みに分解される。とりわけ $Q=B$ の場合、$B$ は自由 $B$-加群であるため $\Ext^1_B(B,I)=0$ となる。したがって、この Ext 群は本設定における他力性の判定には用いられない。
+
+一方、環拡大としての非分裂性は、加群拡大の Ext 群とは別の性質である。例えば次の列は可換環の拡大として分裂しない。
+
+\begin{example}[平方零核をもつ非分裂環拡大]\label{ex:non-split}
+$B=\mathbb{Z}/2$、$A=\mathbb{Z}/4$、$I=(2)\subset\mathbb{Z}/4$ とすると、
+$$0\to (2)\to\mathbb{Z}/4\xrightarrow{\pi}\mathbb{Z}/2\to0$$
+は $I^2=0$ を満たす。環準同型の切断 $\iota:B\to A$ は存在しない。実際、単位元を保つ切断なら $\iota(1)=1$ であるが、$B$ では $1+1=0$ であるのに対し、$A$ では $1+1=2\neq0$ となる。この非分裂性は環拡大に関するものであり、$\Ext^1_B(B,I)$ の非消滅を意味しない。また $B=\mathbb{Z}/2$ は Boolean 環である。この拡大は $\mathbb{Z}$-代数の拡大であり、$\mathbb{F}_2$-代数の拡大ではない（$\mathbb{Z}/4$ は標数 $2$ ではない）。従って系~\ref{cor:boolean-char2-extension}とは矛盾しない。この例の全体環 $A=\mathbb{Z}/4$ は AlloBool の平方零拡大 $B\ltimes I$ ではなく、両種の拡大の違いを示す比較例である。
+\end{example}
+
+\subsection{AlloCategory の自立}
+
+以上の比較から、本稿で用いる作業上の区別を整理する。AlloCategory は射影と切断を備えた厚みの構造を扱う候補枠組みであり、tangent category はこれに加えて接構造、canonical flip などの公理を備える。両者を「他力構造」と「その自力化」として関係づける見方は、対応する随伴の存在が示されるまでは仮説にとどまる。
+
+% ===========================================================================
+\section{影の長さと冪零塔}\label{sec:length}
+% ===========================================================================
+
+前節では、他力性を平方零拡大の代数的構造によって記述した。本節では、影成分の有無に加えて、その冪零塔における次数を記述する量として影の長さを導入する。
+
+\subsection{冪零塔}
+
+\begin{definition}[冪零塔]\label{def:nilpotent-tower}
+Boolean 環 $B$ に対し、$A_n:=B[\jmath]/(\jmath^{n+1})$ とおく。$n\geq1$ に対する商写像
+$$
+q_n:A_n\twoheadrightarrow A_{n-1},\qquad \jmath\longmapsto\jmath
+$$
+が定める逆系
+$$
+\cdots\xrightarrow{q_3}A_2\xrightarrow{q_2}A_1\xrightarrow{q_1}A_0=B
+$$
+を考える。
+\end{definition}
+
+各 $n\geq1$ について $\ker(q_n)=(\jmath^n)/(\jmath^{n+1})\cong B\jmath^n$ であり、その二乗は零である。従って $q_n$ は平方零核をもつ環の全射である。
+この塔において：
+
+\begin{itemize}[nosep]
+\item $\jmath$ の冪零指数 $n+1$ ＝ 影が $n$ 回の観測に耐える；
+\item $A_1=\mathrm{Allo}(B)$ ＝ 一回で残り、二回で消える（最も浅い他力）；
+\item $A_\infty = \varprojlim_{n\geq0}(A_n,q_n) = B[[\jmath]]$ ＝ 無限の深さ（形式べき級数環）。
+\end{itemize}
+
+この塔は tangent category における Weil 代数 $X^{D_n}$ と比較できる。本稿で導入する $\ell$ は、塔の段階に沿った影成分の次数を記述する候補である。ただし、この量と tangent category の構造との対応は、別途定式化する必要がある。
+
+\subsection{影の長さの再定義}
+
+$\ell$ を影成分に基づく量として定める。以下では、元 $z$ 自身ではなく $\Ima(z)$ の $(\jmath)$-adic 次数を用いる。
+
+\begin{definition}[影の長さ]\label{def:shadow-length}
+$z\in A_n$ の\textbf{影の長さ} $\ell(z)$ を、$\Ima(z)$ の $(\jmath)$-adic 次数として定める：
+もし $\Ima(z)=\sum_{k=1}^{n}a_k\jmath^k$ と書けば、
+$$\ell(z) := \ell(\Ima(z)) := \min\{\,k\in\{1,\ldots,n\}\mid a_k\neq0\,\}.$$
+$\Ima(z)=0$ のとき $\ell(z)=\infty$ とする。また対象 $A_n$ の影の長さを $\ell(A_n)=n$ とする。
+\end{definition}
+
+この定義では、$\ell(z)=k$ は影成分 $\Ima(z)$ が $(\jmath)$-adic filtration の第 $k$ 段階で初めて非零となることを表す。環論的にはイデアル $(\jmath)$ による adic filtration の次数に対応する。幾何学的な消滅位数との関係は、具体的な幾何学的モデルを定めた上で検討する必要がある。
+
+\subsection{\texorpdfstring{$\ell$}{ell} の性質}
+
+\begin{proposition}[影の長さの性質]\label{prop:length-prop}
+$z,w\in A_n$ に対して、
+\begin{enumerate}[label=(\alph*)]
+\item $\ell(z+w) \geq \min(\ell(z),\ell(w))$；
+\item $\ell(zw) \geq \min(\ell(z),\ell(w))$；
+\item $z,w\in(\jmath)$ なら $\ell(zw) \geq \ell(z)+\ell(w)$；
+\item $\neg z:=1+z$ と定めると $\ell(\neg z) = \ell(1+z) = \ell(z)$；
+\item $\ell(z^2) \geq 2\ell(z)$。
+\end{enumerate}
+ここで $\infty+k=\infty$（特に $2\infty=\infty$）とする。
+\end{proposition}
+\begin{proof}
+実部・影成分を $z=a+u$、$w=c+v$ と書くと、$\Ima(zw)=av+cu+uv$ である。各項の最低次数から (b) を得る。(a) は影成分の和に対する次数の性質であり、$u,v\in(\jmath)$ なら積 $uv$ の次数は $\ell(u)+\ell(v)$ 以上なので (c) が従う。(d) は $\Ima(1+z)=\Ima(z)$ による。(e) は標数 $2$ から $z^2=a^2+u^2$ と書けることによる。
+\end{proof}
+
+(d) は特に重要である。否定は影の長さを保存する。
+これはこの標数 $2$ の冪零塔で否定を $1+z$ と定めた場合の性質である。一般に、影の長さが論理演算全体で保存されることを意味するものではない。
+
+\subsection{プローブの読み出しと導分}
+
+プローブの出力を平方零成分として表すには、観測対象の代数と出力の整合条件を明示する必要がある。
+$R$ を可換単位環、$a:R\to B$ を環準同型とし、プローブの添字集合を $J$ とする。
+係数加群には自由 $B$-加群 $M=\bigoplus_{i\in J}Be_i$ を用いる。
+各プローブ $i$ の定義域 $D_i\subseteq R$ は単位元を共有する部分環とし、外部からの部分応答を
+$v_i:D_i\to B$ とする。$B$ は Boolean 環で標数 $2$ なので、応答と基準値との差を
+$d_i(x):=v_i(x)+a(x)$ と書ける。
+
+\begin{proposition}[プローブ出力の平方零持ち上げ]\label{prop:probe-lift}
+$d_i:D_i\to B$ が加法的で、
+$$
+d_i(xy)=a(x)d_i(y)+a(y)d_i(x)\qquad(x,y\in D_i)
+$$
+を満たすとき、
+$$
+\rho_i:D_i\to B\ltimes Be_i,\qquad
+\rho_i(x):=(a(x),d_i(x)e_i)
+$$
+は環準同型であり、$\pi\circ\rho_i=a|_{D_i}$ を満たす。
+逆に、この射影条件を満たす環準同型 $\rho_i$ が与えられれば、その $e_i$-成分はこの条件を満たす導分で一意に定まる。
+\end{proposition}
+\begin{proof}
+平方零拡大の乗法から、$\rho_i(x)\rho_i(y)$ の平方零成分は
+$a(x)d_i(y)e_i+a(y)d_i(x)e_i$ である。
+これは仮定により $d_i(xy)e_i$ に等しい。加法性および単位元の保存と合わせて、
+$\rho_i$ が環準同型であることを得る。逆向きは命題~\ref{prop:square-zero-lift} の対応を
+$D_i$ と $a|_{D_i}$ に適用すればよい。
+\end{proof}
+
+各 $\rho_i$ はプローブごとの持ち上げである。全プローブを単一の $M$-値導分にまとめるには、共通定義域に加え、各入力で有限個の成分だけが非零となる条件が必要である。
+
+この条件は、外部応答 $v_i$ が与えられれば自動的に成立するという意味ではない。
+特に、$v_i$ 自身が環準同型であっても、差 $v_i+a$ が導分になるとは限らない。
+導分条件を満たさない場合、$\rho_i$ は集合としての対応にとどまり、環準同型にはならない。
+この命題は $D_i$ が単位元を共有する部分環であるという仮定の下での主張であり、それ以外の定義域には別の代数的定式化が必要である。
+
+さらに、$D_i$ の外で応答がないことは $M$ の元として符号化されない。
+したがって、返答の有無を判別するには定義域 $D_i$ を外部データとして保持する必要があり、
+零影は「応答があって基準値と一致した」場合とも区別できない。
+
+Boolean 部分環上では導分は消滅する。実際、$x=x^2$ と $B$ の標数が $2$ であることから、
+任意の $a$-導分 $D:D_i\to M$ に対して
+$$
+D(x)=D(x^2)=a(x)D(x)+a(x)D(x)=0.
+$$
+従って、非零の平方零成分を導分として表すには、停止時間や計算ステップ数のような量を含む
+非 Boolean な観測代数が必要となる。ただし、その代数 $R$ と準同型 $a$ の選択は今後の課題である。
+
+この構成から、対角化が発散として現れるなどの結論は導かれない。
+発散や未応答の意味づけには、プローブの計算過程と停止規則を別途定義する必要がある。
+また、平方零拡大は一次の導分成分のみを記録するため、影の長さ $\ell$ を高次の値として扱うには、
+高次冪零塔への持ち上げとその整合条件を追加しなければならない。
+
+\subsection{平方零特化と高次拡張}
+
+本論文では AlloBool を平方零（$n=1$）に特化している。
+しかし、一般の冪零指数 $n\geq 2$ への拡張は可能である。
+$A_n=B[\jmath]/(\jmath^{n+1})$ とすれば、$\Ima(z)$ は複数成分に分裂し、
+
+$$\Ima(z) = (a_1, a_2, \ldots, a_n) \in B^n$$
+
+として表される。この場合、$\ell(z)$ は非零成分の最低位として定義される。
+
+高次拡張には、少なくとも次の二点を検討する必要がある。
+\begin{enumerate}[label=(\Allo.\arabic*)]
+\item \textbf{測度の複雑化}：$\Ima(z)$ が単一の係数ではなくベクトルになり、測度としての明快さを失う。
+\item \textbf{他力性の判定の曖昧化}：$\jmath^2=0$ と $\jmath^2=\jmath$ の対比が $n\geq 2$ では不明確になる。
+\end{enumerate}
+
+したがって、平方零特化は「有益かどうか」の問題ではなく、\textbf{他力性の最小単位}としての選択である。
+以下では、高次拡張の一般的な有効性を主張するのではなく、指数の有限情報を符号化する一例を示す。
+
+% ===========================================================================
+\subsection{増強射の冪零持ち上げによる有限指数符号化}\label{subsec:exponent-encoding}
+
+付録~\ref{app:prime-chain} の素鎖 $C_p$ は、乗法に関するモノイドとして $p^n\mapsto t^n$ により Laurent 単項式の非負指数部分と対応する。ここではこの対応を動機として、増強射による指数情報の忘却と、その冪零持ち上げを調べる。以下の環論的構成自体は素数 $p$ の選択に依存しない。負の指数 $t^{-1}$ は、素鎖の中の逆操作ではなく、単項式モノイドを群に拡張したときに加わる形式的な逆元である。
+
+非零 Boolean 環 $B$ に対して $R:=B[t,t^{-1}]$ とし、増強準同型
+$$
+a:R\to B,\qquad a\!\left(\sum_{n\in\mathbb Z}b_nt^n\right):=\sum_{n\in\mathbb Z}b_n
+$$
+を定める。これは $t\mapsto1$ で定まる $B$-代数準同型であり、各単項式の指数を忘れる。$N\geq1$ に対して
+$$
+A_N:=B[\jmath]/(\jmath^{N+1})
+$$
+とおき、$\rho_N:R\to A_N$ を $B$ 上で恒等、$t\mapsto1+\jmath$ と定める。$1+\jmath$ は可逆なので $\rho_N$ は well-defined な環準同型である。商写像 $q_N:A_N\to B$（$\jmath\mapsto0$）は $q_N\circ\rho_N=a$ を満たす。従って $\rho_N$ は増強射 $a$ の持ち上げである。
+
+\begin{proposition}[平方零持ち上げが記録するパリティ]\label{prop:step-parity}
+$N=1$ とする。任意の $n\in\mathbb Z$ について
+$$
+\rho_1(t^n)=(1+\jmath)^n=1+(n\bmod 2)\jmath\quad\text{in }A_1.
+$$
+従って平方零成分は指数のパリティを記録するが、指数全体は復元しない。
+\end{proposition}
+\begin{proof}
+$\jmath^2=0$ かつ標数 $2$ より $(1+\jmath)^2=1$ である。よって $(1+\jmath)^n$ は $n$ の偶奇のみに依存し、主張を得る。これは命題~\ref{prop:square-zero-lift} の導分表示では $D(t)=1$ とした場合の $D(t^n)=nD(t)$ に一致する。
+\end{proof}
+
+\begin{proposition}[高次冪零塔による低位ビットの符号化]\label{prop:step-bits}
+$m\geq1$ とし、$N:=2^{m-1}$ とする。任意の非負整数 $n$ に対して
+$$
+\rho_N(t^n)=(1+\jmath)^n=\sum_{k=0}^{N}\binom{n}{k}\jmath^k\quad\text{in }A_N.
+$$
+$0\leq r<m$ に対する $\jmath^{2^r}$ の係数は $\binom{n}{2^r}\bmod 2$ であり、これは $n$ の二進表示における第 $r$ ビットに等しい。従って、この係数列から $n\bmod 2^m$ を復元できる。
+\end{proposition}
+\begin{proof}
+二項定理により展開式を得る。Lucas の定理~\cite{Lucas1878} を法 $2$ で適用すると、$\binom{n}{2^r}$ が奇数であることは、$n$ の第 $r$ ビットが $1$ であることと同値である。$N=2^{m-1}$ なら $r<m$ に必要な全次数 $2^r$ が $A_N$ に残る。非零環 $B$ では係数 $0$ と $1$ を区別できるので、これらの係数から $n\bmod 2^m$ が定まる。
+\end{proof}
+
+\begin{corollary}[持ち上げの影の長さと $2$-進付値]\label{cor:step-shadow-length}
+$B\neq0$ とし、$n\in\mathbb{N}_0$ とする。$n=0$ なら
+$$
+\ell\bigl(\rho_N(t^0)\bigr)=\infty.
+$$
+$n\geq1$ のとき $v_2(n):=\max\{r\geq0:2^r\mid n\}$ とおく。塔の次数が $N\geq2^{v_2(n)}$ を満たせば
+$$
+\ell\bigl(\rho_N(t^n)\bigr)=2^{v_2(n)}.
+$$
+\end{corollary}
+\begin{proof}
+$n=2^r u$ と書き、$u$ を奇数とする。Lucas の定理により $\binom{n}{k}$ が奇数であることと、$k$ の二進表示で立っている各ビットが $n$ にも立っていることは同値である。$n$ の下位 $r$ ビットはすべて零なので、$1\leq k<2^r$ なら $\binom{n}{k}$ は偶数である。一方、$n$ の $r$ 番目のビットは $1$ であるため、$\binom{n}{2^r}$ は奇数となる。従って、$\rho_N(t^n)$ の正次数部分で最初に非零となる係数の次数は $2^r$ である。$N\geq2^r$ によりこの項は商 $A_N$ に残り、$B\neq0$ なので係数 $1$ は非零である。影の長さの定義から結論を得る。$n=0$ では $\rho_N(t^0)=1$ の影成分が零である。
+\end{proof}
+
+この系は、選んだ持ち上げ $\rho_N$ に対する環論的な計算結果である。指数 $n$ を実際の計算ステップ数や停止時間と同一視するものではなく、その意味論的解釈や不変性を与えるものでもない。
+
+例えば $m=4$、$N=8$、$n=13$ の場合、$A_8$ では
+$$
+(1+\jmath)^{13}=1+\jmath+\jmath^4+\jmath^5+\jmath^8.
+$$
+したがって次数 $1,2,4,8$ の係数は $1,0,1,1$ であり、$13\bmod16$ の二進表示を与える。
+
+この構成が与えるのは、選んだ準同型 $\rho_N$ による有限な指数符号化である。$m$ ビットを読むには、この係数読み出し方式では塔の次数 $N=2^{m-1}$ が必要となる。従って、指数全体の保存や、影の長さ $\ell$・停止時間・論理的強さとの対応は示していない。また、これは高次冪零塔の具体例であり、AlloCategory の一般的なプローブ構造への統合は別途定式化を要する。
+
+\section{考察と既存研究との比較}\label{sec:discussion}
+% ===========================================================================
+
+\subsection{Hewitt の IRDL との比較}
+
+本小節では、Hewitt の Direct Logic および不整合耐性に関する議論
+\cite{hewitt0812,hewitt0907} を比較対象とする。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.15\textwidth}p{0.38\textwidth}p{0.38\textwidth}@{}}
+\toprule
+& \textbf{Hewitt / パラコンシステント} & \textbf{AlloBool} \\
+\midrule
+操作レベル & 推論規則・型付け規律（構文・メタ） & 代数の乗法構造（対象） \\
+爆発律 & 規則として撤回（$\not\vdash$） & 定理として零に落ち ($(z\wedge\neg z)^2=0$) \\
+矛盾の状態で & 安定（消えない値） & 冪零（一回残存、二回消滅） \\
+代数的効果 & 代数は変わらない & 代数が変わる（$\ker\neq 0$） \\
+測度 & 生まれない & $\Ima(z)$ が係数として測れる \\
+自己言及 & 型階層で隔離 & $\jmath$ の自己崩壊で吸収 \\
+典型的役割 & 安全装置 & 計器 \\
+\bottomrule
+\end{tabular}
+\caption{Hewitt の IRDL と AlloBool の構造的比較}
+\label{tab:hewitt-compare}
+\end{table}
+
+表 \ref{tab:hewitt-compare} は、両者を異なる機能を担う枠組みとして比較するものである。
+\begin{enumerate}[label=(\Allo.\arabic*)]
+\item \textbf{強型層（Hewitt）}：矛盾が体系全体を trivial 化しないよう、型付けで隔離。
+\item \textbf{計器層（AlloBool）}：隔離された矛盾の残響を $\Ima(z)$ として測定。
+\end{enumerate}
+実務的には、IRDL で矛盾を局所に留め、AlloBool でその「他力コスト」を数値化する。
+前者が安全装置、後者が計器である。
+
+\subsection{Belnap, da Costa との対比}
+
+Belnap の FOUR（$\{\bot,\top,\text{Both},\text{None}\}$）や da Costa の $C_n$ 系列は、
+矛盾を\textbf{安定した値}として扱う。
+代数的には、冪等元を増やす構成として前節の $B\times B$ の例と比較できる。ただし、これを Belnap や da Costa の各体系と同一視するものではない。
+したがって、平方零拡大ではない。
+
+\begin{proposition}[平方零 vs 冪等]\label{prop:nile-nilpo}
+平方零拡大（$B\ltimes B$, $\jmath^2=0$）と冪等拡大（$B\times B$, $\jmath^2=\jmath$）は、
+代数的に互いに排他的である。
+平方零拡大は「同じ値の根を増やす」、冪等拡大は「値そのものが増える」。
+\end{proposition}
+\begin{proof}
+$\jmath^2=0$ と $\jmath^2=\jmath$ を同時に満たせば $\jmath=0$。
+\end{proof}
+
+この二分法は、より一般的に「他力論理（平方零的厚み）」対「多値論理（冪等的厚み）」として読める。
+両者は目的が異なり、前者は他力性を測ることを目指し、後者は多値性を記述することを狙う。
+
+\subsection{コラッツ予想：被覆の完了と読み出しのコスト}
+
+コラッツ写像に関する議論では、写像の定義による決定性、個別軌道の有限計算、および全入力に対する一様な証明保証を区別する。以下ではこの三層を用いて、コラッツ予想に対する本稿の解釈を整理する。
+ここで $\Nat_{>0}:=\{1,2,\ldots\}$ とする。
+
+\begin{definition}[コラッツの三層]\label{def:collatz-layers}
+\begin{enumerate}[label=(\Allo.\arabic*)]
+\item \textbf{定義による被覆（決定性）}：$\Col:\Nat_{>0}\to\Nat_{>0}$ は全域計算可能関数。
+      任意の $N$ に対し軌道 $\Col^k(N)$ は全ステップで一意に決定される。
+      ここに欠落はない——\textbf{被覆は最初から完了している}。
+\item \textbf{実行による被覆（検証）}：有限プローブが事例を証明する。これは本来限界的。
+\item \textbf{証明による被覆（保証）}：一様な証明書が全事例を覆う。ここが未解決。
+\end{enumerate}
+\end{definition}
+
+以上の区別によれば、各 $N$ および反復回数 $k$ に対して $\Col^k(N)$ は一意に定まる。一方、予想 $\forall N\exists k\,(\Col^k(N)=1)$ は、写像の全域性だけからは従わない。未解決なのは軌道の定義ではなく、各軌道が $1$ に到達することを示す一様な論証の構成である。
+
+本稿の用語では、写像の決定性は auto 側、到達性を一様に保証する証明の構成は allo 側の課題として解釈できる。ただし、この対応は概念的な整理であり、AlloBool の代数構造からコラッツ予想に関する新たな結論が導かれることを意味しない。
+
+\subsection{タオの定理の他力数学的読み}
+
+Tao の結果\cite{tao}は、コラッツ写像の軌道に関する密度的な評価を与える。本稿では、この種の大域的評価と個々の初期値に対する有限計算との違いを、Allo の語彙を用いて解釈する。ただし、Tao の定理から各初期値の $1$ への到達や、その個別証明可能性が従うわけではない。以下の対応は既存結果の定理的帰結ではなく、概念上の比較として提示する。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}p{0.28\textwidth}p{0.28\textwidth}p{0.32\textwidth}@{}}
+\toprule
+& \textbf{Tao の結果} & \textbf{Allo による解釈（未形式化）} \\
+\midrule
+主張 & 対数密度 1 の部分集合上での軌道評価 & 個々の初期値に対する有限軌道の検査 \\
+例外の扱い & 密度ゼロの補集合について個別の到達性を含意しない & 影成分との対応は未定義 \\
+網羅性 & 密度に関する大域的評価 & 全初期値の到達性は未解決 \\
+深さ $\ell$ & 密度に関する漸近的評価 & 停止時間との対応は未形式化 \\
+\bottomrule
+\end{tabular}
+\caption{タオの定理と他力数学の対比}
+\label{tab:tao-allo}
+\end{table}
+
+表 \ref{tab:tao-allo} は、密度的評価と個別軌道の検査を異なる観点から整理したものである。ただし、表中の対応は形式化された写像によるものではない。特に、密度ゼロの例外集合 $E$ と影成分 $\Ima(z)\neq0$ の間には、本稿では対応関係を定義していないため、両者の同一視は避け、比喩的な比較に限定する。
+
+また、任意の有限軌道区間を計算で検査できることと、すべての $N$ が $1$ に到達することは別の主張である。個々の $N$ について停止時間 $d(N)$ が有限であることから、一様な上界 $\sup_N d(N)<\infty$ が従うわけではない。さらに、コラッツ予想は一様な停止時間の有界性を要求するものでもないため、個別の停止性と全称命題の証明可能性を区別して扱う必要がある。
+
+\subsection{バナッハ・タルスキーの類比：測器の限界}
+
+密度に基づく「ほとんどすべて」という評価と、バナッハ・タルスキーの定理に現れる非可測性との間には、測度概念の適用範囲を問うという限定的な類比がある。ただし、両者の例外集合や数学的機構が同一であることを意味しない。
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.21\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}@{}}
+\toprule
+& \textbf{バナッハ・タルスキー} & \textbf{Tao の結果} & \shortstack{\textbf{Allo による類比}\\\textbf{（未形式化）}} \\
+\midrule
+対象 & 可測性と体積の再構成 & 密度 1 の部分集合上の軌道評価 & 異なる測度概念の比較 \\
+補集合 & 非可測部分集合 & 密度ゼロの補集合 & 同一視する対応は未定義 \\
+論点 & 体積概念の適用範囲 & 密度概念が与える大域情報 & 個別対象への含意は別途検討 \\
+位置づけ & 選択公理に依存する定理 & 密度に関する軌道評価 & 概念的な比較に限定 \\
+\bottomrule
+\end{tabular}
+\caption{測度概念に関するバナッハ・タルスキーとタオの結果の類比}
+\label{tab:bt-tao}
+\end{table}
+
+密度ゼロは集合が空であることを意味しない。素数、平方数、2 の冪などは自然数全体における自然密度がゼロでありながら非空である。この事実は、密度が集合の存在性そのものではなく、選択した測度・密度概念に相対的な量であることを示す。ただし、密度ゼロの集合を一律に「測定器で検出できない領域」と解釈することもできない。Allo の影成分との対応づけには、具体的な意味論と写像の定義が必要である。
+
+\subsection{他力概念の代数的定着}
+
+以上の議論では、AlloBool における基底と平方零成分の区別を、他力性を記述するための作業仮説として用いた。冪等元は Boolean 基底に属し、加群 $M$ は基底から回復されない平方零成分を担う。この代数的分解を、証明の外部依存や保証の構造と対応させるには、プローブ、意味論および読み出し操作を含む追加の定式化が必要である。したがって、現段階では他力性を既存の代数的定理と同一視せず、本稿で提案した構造とその解釈を区別する。
+
+% ===========================================================================
+\section{結論と将来課題}\label{sec:conclusion}
+% ===========================================================================
+
+本稿では、平方零拡大に基づく AlloBool の基本的な代数構造を整理し、冪等元の回復と影成分の性質を記述した。さらに、この設定で冪零根基が $M$ と一致し、被約化が商として基底 $B$ を回復することを示した。冪等元の一意持ち上げは、冪零核をもつ一般の可換環拡大にも成り立つ。とくに標数 $2$ の Boolean 商をもつ冪零拡大は $\mathbb{F}_2$-代数として分裂するが、$\mathbb{Z}/4\to\mathbb{Z}/2$ は $\mathbb{Z}$-代数の非分裂拡大であり、これと区別される。平方零持ち上げの導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造を与えた。また、冪零持ち上げにおける影の長さが、条件の下で指数の $2$-進付値と一致することを示した。これらの環論的結果は、AlloCategory から tangent category への左随伴の作業仮説とは別のものである。反射子性には忘却関手の充満忠実性など、追加の条件が必要である。加えて、$\Ext^1_B(B,I)$ による判定が本設定では自明化することを確認し、加群拡大と環拡大の非分裂性を区別した。プローブ出力については、平方零拡大への持ち上げが導分条件を要すること、および部分定義域が未応答を別途管理することを明示した。指数の符号化は影の長さや停止時間との意味論的対応を示すものではない。コラッツ軌道および密度的評価との対応も、今後形式化を要する解釈上の提案として位置づけた。
+
+初期草稿では、各初期値に対する有限計算、全軌道の決定性、および全称命題に対する一様な保証が十分に区別されていなかった。本稿では、これらを別個の論点として整理した。また、反射子性を追加で仮定した場合の冪等的な自力化は、過程情報の保存を重視する枠組みと緊張関係を持ちうる。この点は解消済みの結論ではなく、理論構成上の課題として残される。
+
+今後の課題は次のとおりである。
+\begin{enumerate}[label=(Q\arabic*)]
+\item AlloCategory と tangent category の構造圏および忘却関手を精密化し、左随伴の存在条件を調べる。反射子性は別途必要条件を明らかにする。
+\item 加群拡大と環拡大を区別した上で、他力性の判定に適した不変量を定義する。
+\item 部分定義域をもつプローブと導分を符号化する圏論的構成を与える。
+\item 影の長さ $\ell$ の意味論的役割と不変性を明らかにする。
+\item Hewitt の strong type に関する枠組みとの具体的な関係を検討する。
+\item 本稿の有限指数符号化を一般的なプローブ構造や影の長さと結ぶ条件を定式化する。
+\item 停止時間を非 Boolean な観測代数に符号化し、導分と影の長さを結ぶ構成を与える。
+\end{enumerate}
+
+% ===========================================================================
+\appendix
+\section{素鎖による Presburger 算術の解釈}\label{app:prime-chain}
+
+本付録では、自然数の加法構造が乗法構造の定義可能な部分集合上に解釈される例を記す。これは Presburger 算術\cite{Presburger1929} の言語の具体的な解釈である。素数 $p$ をパラメータとして固定し、乗法構造 $(\mathbb{N}_{>0},\times,1)$ の中で分割可能性を
+$$
+x\mid y\quad:\Longleftrightarrow\quad \exists z\ (xz=y)
+$$
+と定義する。素鎖を
+$$
+C_p:=\{p^n:n\in\mathbb{N}_0\}
+$$
+とおく。
+
+\begin{proposition}[素鎖上の Presburger 算術]\label{prop:prime-chain-interpretation}
+パラメータ $p$ を用いて、乗法構造 $(\mathbb{N}_{>0},\times,1)$ の中に $(\mathbb{N}_0,+,\le,0,1)$ が解釈される。定義域 $C_p$ は
+$$
+\delta_p(x)\ :\Longleftrightarrow\ x=1\ \vee\ \left(x\neq1\ \wedge\ \forall y\bigl((y\mid x\wedge y\neq1)\to p\mid y\bigr)\right)
+$$
+で定義できる。解釈は $n\mapsto p^n$ によって与えられ、定数 $0,1$ はそれぞれ $1,p$ に写る。後者、加法および順序のグラフは $C_p$ 上で
+$$
+S_p(x,y)\Longleftrightarrow y=px,\qquad
+\operatorname{Add}_p(x,y,z)\Longleftrightarrow xy=z,\qquad
+x\preceq y\Longleftrightarrow x\mid y
+$$
+と表される。
+\end{proposition}
+\begin{proof}
+$p$ が素数なので、$p$ の冪の $1$ でない約数はすべて $p$ を約数にもつ。逆に、$x\neq1$ が $p$ 以外の素因数 $q$ をもてば $q\mid x$ だが $p\nmid q$ である。従って $\delta_p$ の定義域はちょうど $C_p$ である。さらに $p^mp^n=p^{m+n}$、$p^m\mid p^n$ と $m\leq n$ の同値、および $p^{m+1}=p\cdot p^m$ から、上記の演算・関係が通常の加法・順序・後者に一致する。
+\end{proof}
+
+\begin{remark}
+ここで得られるのは、全ての自然数上で加法を定義することではなく、外部パラメータ $p$ で選んだ素鎖上に Presburger 算術を解釈することである。素鎖上では端点 $1$ と向き付き後者 $y=px$ が指定されている。Laurent 単項式環への対応 $p^n\mapsto t^n$ はこの鎖を指数で記録するものであり、$t^{-1}$ は鎖内の逆操作ではなく、対応する単項式モノイドを群に拡張したときに加わる形式的な逆元である。
+\end{remark}
+
+\begin{thebibliography}{99}
+\small
+
+\bibitem{AM} M. F. Atiyah, I. G. Macdonald,
+\emph{Introduction to Commutative Algebra}, Addison-Wesley, 1969.
+
+\bibitem{CC2014} R. Cockett, G. Cruttwell,
+\emph{Tangent Categories}, Theory and Applications of Categories, Vol. 29, No. 12, pp. 347--425, 2014.
+
+\bibitem{hewitt0812} C. Hewitt,
+\emph{Formalizing common sense reasoning for scalable inconsistency-robust information integration using Direct Logic reasoning and the Actor Model},
+arXiv:0812.4852.
+
+\bibitem{hewitt0907} C. Hewitt,
+\emph{Inconsistency Robustness in Foundations: Mathematics self proves its own Consistency and Other Matters},
+arXiv:0907.3330.
+
+\bibitem{ML} S. Mac Lane,
+\emph{Categories for the Working Mathematician}, 2nd ed., Springer, 1998.
+
+\bibitem{Lucas1878} E. Lucas,
+\emph{Théorie des fonctions numériques simplement périodiques},
+American Journal of Mathematics \textbf{1} (1878), pp. 184--240, 289--321.
+
+\bibitem{Presburger1929} M. Presburger,
+\emph{Über die Vollständigkeit eines gewissen Systems der Arithmetik ganzer Zahlen, in welchem die Addition als einzige Operation hervortritt},
+in \emph{Comptes Rendus du I Congrès des Mathématiciens des Pays Slaves}, Warszawa, 1929, pp. 92--101.
+
+\bibitem{tao} T. Tao,
+\emph{Almost all orbits of the Collatz map attain almost bounded values},
+Forum of Mathematics, Pi \textbf{10} (2022), e12.
+
+\end{thebibliography}
+
+\end{document}
