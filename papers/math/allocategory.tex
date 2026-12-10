@@ -2,10 +2,6 @@
 \documentclass[11pt,a4paper]{article}
 % =====================================================================
 %  AlloCategory / AlloBool  --  Tangent Category を軸とした他力論理の代数的基礎
-%  他力数学シリーズ第3弾（2026年10月）
-%  改訂版 v4：AlloCategory と Tangent Category の関係再定義
-%          冪零度数の特化と一般化の可能性を明確化
-%          【修正点】Ext¹判定基準の空虚性を明記、ℓの定義補正、コラッツの「被覆完了と読み出しコスト」を明文化
 % =====================================================================
 \usepackage{luatexja-fontspec}
 \setmainfont{Libertinus Serif}[
@@ -82,14 +78,14 @@
 % ==================== ドキュメント開始 ====================
 \begin{document}
 \title{\textbf{AlloBool と AlloCategory}\\[2mm]
-\large Tangent Category を軸とした他力論理の代数的基礎（改訂版 v4）}
+\large Tangent Category を軸とした他力論理の代数的基礎}
 \author{千葉将臣}
 \date{2026-10-23}
 
 \maketitle
 
 \begin{abstract}
-本稿では、Boolean 環 $B$ と $B$-加群 $M$ による平方零拡大 $B\ltimes M$ を AlloBool として定式化し、その冪等元および平方零元の構造と、影成分の導分性を検討する。この設定では冪零根基が $M$ に一致し、被約化が商として基底 $B$ を回復する。さらに、冪零核をもつ一般の可換環拡大でも冪等元が一意に持ち上がること、および Boolean 商をもつ標数 $2$ の冪零拡大が分裂することを示す。平方零持ち上げに現れる導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造も記述する。指数の有限ビット符号化では、影の長さが条件の下で $2$-進付値に一致することを示す。tangent category との構造的関係を考察し、AlloCategory から tangent category への左随伴の存在は作業仮説として提示する。コラッツ予想については軌道の決定性、個別の有限検証、一様な証明保証を区別する。停止時間との対応など、概念的対応の一部は既存定理の帰結ではなく、今後の検討対象として位置づける。
+本稿では、Boolean 環 $B$ と $B$-加群 $M$ による平方零拡大 $B\ltimes M$ を AlloBool として定式化し、その冪等元および平方零元の構造と、影成分の導分性を検討する。この設定では冪零根基が $M$ に一致し、被約化が商として基底 $B$ を回復する。さらに、冪零核をもつ一般の可換環拡大でも冪等元が一意に持ち上がること、および Boolean 商をもつ標数 $2$ の冪零拡大が分裂することを示す。平方零持ち上げに現れる導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造も記述する。指数の有限ビット符号化では、影の長さが条件の下で $2^{v_2(n)}$ に一致することを示す。tangent category との構造的関係を考察し、AlloCategory から tangent category への左随伴の存在は作業仮説として提示する。コラッツ予想については軌道の決定性、個別の有限検証、一様な証明保証を区別する。停止時間との対応など、概念的対応の一部は既存定理の帰結ではなく、今後の検討対象として位置づける。
 \end{abstract}
 
 \tableofcontents
@@ -119,7 +115,7 @@
 を対象に含めることができる。これは tangent category と同じく、高次無限小を扱える。
 
 しかし、本論文では平方零に特化する。理由は四つある。
-\begin{enumerate}[label=(\Allo.\arabic*)]
+\begin{enumerate}[label=(A\arabic*)]
 \item \textbf{最小の他力単位}：$\jmath^2=0$ は「一度の観測では残存し、二度で消滅」する最小の他力構造であり、他力性の「原子」と見なせる。
 \item \textbf{時間の階層化の起点}：冪零塔 $A_n=B[\jmath]/(\jmath^{n+1})$ は、平方零を基底とした拡張である。平方零が「一次元」、$\jmath^2$ が「二次元」と読める。
 \item \textbf{計算の明晰さ}：$\Ima(z)$ が単一の係数として現れ、導分 $\Ima(zw)$ が Leibniz 則を満たす。$n\geq 2$ では虚部が複数成分に分裂し、測度としての明快さを失う。
@@ -425,23 +421,24 @@ AlloBool の代数的構成と主要な性質を次にまとめる。
 \subsection{Tangent Category の定義}
 
 \begin{definition}[Cockett--Cruttwell \cite{CC2014}]\label{def:tangent-cat}
-\textbf{Tangent category}とは、有限極限をもつ圏 $\mathcal{C}$ に、
-以下の構造を付けたものである。
+\textbf{Tangent category}とは、有限極限の存在を一般には仮定しない圏 $\mathcal{C}$ と、次のデータおよび公理からなる構造である\cite[Definition 2.3 and Lemma 2.12(ii)]{CC2014}。
 \begin{itemize}[nosep]
-\item 関手 $T:\mathcal{C}\to\mathcal{C}$（接束関手）；
-\item 射影自然変換 $p:T\Rightarrow\mathrm{Id}$；
-\item 零切断自然変換 $s:\mathrm{Id}\Rightarrow T$；
-\item 各ファイバー $T_X:=p_X^{-1}$ 上の加法 $+:T_X\times T_X\to T_X$、零 $0_X:X\to T_X$；
-\item canonical flip $c:T^2\Rightarrow T^2$（二階接ベクトルの入れ替え）；
+\item 関手 $T:\mathcal{C}\to\mathcal{C}$ と自然変換 $p:T\Rightarrow\mathrm{Id}$。各 $p_X:TX\to X$ について $p_X$ 自身に沿う有限 wide pullback、すなわち $T_kX:=\underbrace{TX\times_X\cdots\times_XTX}_{k\text{ copies}}$（$k\geq2$）が存在し、すべての $T^n$ がこれらを保存する。
+\item 零切断（従来の記法では $s$）である自然変換 $0:\mathrm{Id}\Rightarrow T$ と $+:T_2\Rightarrow T$。各 $p_X:TX\to X$ はスライス圏 $\mathcal{C}/X$ の可換モノイド対象となる。
+\item 垂直持ち上げ $\ell:T\Rightarrow T^2$。これは基底射 $0$ のもとで $p$ と $T(p)$ 上の加法束の射であり、$v_X:T_2X\to T^2X$ を $\ell$、$0$、$+$ から定まる標準射とすると、次の図は pullback である：
+\[
+\begin{tikzcd}
+T_2X \arrow[r,"v_X"] \arrow[d,"p_X\pi_0"'] & T^2X \arrow[d,"T(p_X)"] \\
+X \arrow[r,"0_X"'] & TX
+\end{tikzcd}
+\]
+ここで $\pi_0:T_2X\to TX$ は第 1 射影であり、この pullback は各 $T^n$ によって保存される。
+\item canonical flip $c:T^2\Rightarrow T^2$。これは $T(p)$ 上の加法束から $p_T$ 上の加法束への射 $(c,\mathrm{id}_T)$ であり、$c^2=\mathrm{id}$、$c\circ\ell=\ell$ および $\ell,c$ に関する Cockett--Cruttwell の整合図式を満たす。
 \end{itemize}
-これらが公理（$p\circ s=\mathrm{id}$、加法の結合性・可換性、flip の整合性など）を満たすこと。
-microlinearity は本稿では構造データに含めず、必要に応じて別途課す追加条件とする。
+microlinearity はこの構造データに含まれる公理ではなく、synthetic differential geometry で用いられる別個の条件である。
 \end{definition}
 
-この定義は、微分幾何における接束の圏論的抽象化である。
-重要なのは、$T$ が「厚み」を表し、$s$ が「厚みのない部分」（自力）を表す点だ。
-tangent category は任意の冪零指数を許容する。Weil 代数 $W=k[\varepsilon]/(\varepsilon^{n+1})$
-に対する関手 $X^W$ が対象となり、$\varepsilon^{n+1}=0$ の度数 $n$ は任意である。
+この定義は、微分幾何における接束の圏論的抽象化である。重要なのは、$T$ が「厚み」を表し、$0$ が「厚みのない部分」（自力）を表す点だ。適切な synthetic differential geometry のモデルでは、Weil 代数 $W=k[\varepsilon]/(\varepsilon^{n+1})$ による高次 infinitesimal を扱えるが、任意の tangent category にそのすべてが備わるという意味ではない。
 
 \subsection{AlloCategory の再定義}
 
@@ -450,7 +447,7 @@ AlloBool の圏論的一般化として、以下を定義する。
 \begin{definition}[AlloCategory]\label{def:allocat}
 \textbf{AlloCategory}とは、有限積をもつ圏 $\mathcal{C}$ に、
 以下の構造を付けたものである。
-\begin{enumerate}[label=(\Allo.\arabic*)]
+\begin{enumerate}[label=(A\arabic*)]
 \item 関手 $\Allo:\mathcal{C}\to\mathcal{C}$（他力化関手、例：$B\mapsto B\ltimes M$）；
 \item 射影自然変換 $\pi:\Allo\Rightarrow\mathrm{Id}$；
 \item 切断自然変換 $\iota:\mathrm{Id}\Rightarrow\Allo$；
@@ -460,12 +457,10 @@ AlloBool の圏論的一般化として、以下を定義する。
 可換環の平方零拡大の例では、$A:=\Allo(B)$、$I:=\ker(\pi_B)$ とおくと、
 $0\to I\to A\xrightarrow{\pi_B}B\to 0$ は短完全列となる。
 この短完全列の記法は可換環の例に限り、一般の有限積圏に対する定義には含めない。
-Tangent category との最大の違いは、
-\textbf{flip $c$ や microlinearity を要求しない}点である。
-AlloCategory は「反復可能性を前提としない厚み」を扱える。
+AlloCategory は $+$、$0$、$\ell$、$c$ と垂直持ち上げの普遍性を含む tangent 構造を要求せず、切断付き自己関手 $(\Allo,\pi,\iota)$ のみを扱う。microlinearity は tangent category の公理ではないため、両者の構造的な差を述べる際には別に扱う。
 \end{definition}
 
-以下で $\AlloCat$ はこのような構造を対象とする圏を表す。射は有限積を保つ関手 $F:\mathcal{C}\to\mathcal{D}$ で、構造を厳密に保つもの、すなわち $F\circ\Allo=\Allo'\circ F$、$F\pi=\pi'F$、$F\iota=\iota'F$ を満たすものとする。$\Tan$ は、直前の定義に従う有限極限をもつ tangent category と構造を保つ関手からなる圏とする。忘却関手 $U:\Tan\to\AlloCat$ は $(\mathcal{C},T,p,s,\ldots)$ を $(\mathcal{C},\Allo=T,\pi=p,\iota=s)$ に送り、ファイバー加法や flip などの追加構造を忘れる。
+以下で $\AlloCat$ はこのような構造を対象とする圏を表す。射は有限積を保つ関手 $F:\mathcal{C}\to\mathcal{D}$ で、構造を厳密に保つもの、すなわち $F\circ\Allo=\Allo'\circ F$、$F\pi=\pi'F$、$F\iota=\iota'F$ を満たすものとする。$\Tan$ は、有限積をもち、その有限積を $T$ が保存する tangent category と、有限積および tangent 構造を厳密に保つ関手からなる圏とする。これは一般の Cockett--Cruttwell tangent category のうち Cartesian tangent category に限った部分圏である。忘却関手 $U:\Tan\to\AlloCat$ は $(\mathcal{C},T,p,0,+,\ell,c)$ を $(\mathcal{C},\Allo=T,\pi=p,\iota=0)$ に送り、他の接構造を忘れる。$T$ と $\Tan$ の射が有限積を保つため、$U$ は $\AlloCat$ への関手として定義される。
 
 代表的な例を挙げる。
 
@@ -518,7 +513,7 @@ $$L \dashv U.$$
 このとき $L$ は各 AlloCategory に対し、接構造を備えた対象への普遍的な射を与える。
 \end{conjecture}
 
-この随伴の存在だけから $L$ が反射子であることや、誘導モナド $UL$ の冪等性は従わない。さらに $U$ が充満忠実である場合にはじめて、$L$ は反射を与え、モナド $\mathbb{S}:=UL$ は $\mathbb{S}^2\cong\mathbb{S}$ を満たす。この反射子性は、上の随伴予想より強い別個の仮説である。
+この随伴の存在だけから $L$ が反射子であることや、誘導モナド $UL$ の冪等性は従わない。$U$ が充満忠実ならば、$L$ は反射を与え、モナド $\mathbb{S}:=UL$ は $\mathbb{S}^2\cong\mathbb{S}$ を満たす。これは十分条件であり、冪等性の必要条件ではない。この反射子性は、上の随伴予想より強い別個の仮説である。
 
 これとは別に、命題\ref{prop:reduction}の被約化 $A\mapsto A_{\mathrm{red}}$ は、可換環の圏から被約環の充満部分圏への反射を与える。これは環準同型に関する普遍性であり、AlloCategory から tangent category への反射子の存在を含意しない。また、$A_{\mathrm{red}}\cong B$ という回復は本稿の平方零拡大の設定に限られ、他力成分の意味上の由来を定めるものではない。
 
@@ -609,12 +604,12 @@ $z,w\in A_n$ に対して、
 \item $\ell(zw) \geq \min(\ell(z),\ell(w))$；
 \item $z,w\in(\jmath)$ なら $\ell(zw) \geq \ell(z)+\ell(w)$；
 \item $\neg z:=1+z$ と定めると $\ell(\neg z) = \ell(1+z) = \ell(z)$；
-\item $\ell(z^2) \geq 2\ell(z)$。
+\item $2\ell(z)\leq n$ なら $\ell(z^2)=2\ell(z)$、そうでなければ $\ell(z^2)=\infty$。
 \end{enumerate}
 ここで $\infty+k=\infty$（特に $2\infty=\infty$）とする。
 \end{proposition}
 \begin{proof}
-実部・影成分を $z=a+u$、$w=c+v$ と書くと、$\Ima(zw)=av+cu+uv$ である。各項の最低次数から (b) を得る。(a) は影成分の和に対する次数の性質であり、$u,v\in(\jmath)$ なら積 $uv$ の次数は $\ell(u)+\ell(v)$ 以上なので (c) が従う。(d) は $\Ima(1+z)=\Ima(z)$ による。(e) は標数 $2$ から $z^2=a^2+u^2$ と書けることによる。
+実部・影成分を $z=a+u$、$w=c+v$ と書くと、$\Ima(zw)=av+cu+uv$ である。各項の最低次数から (b) を得る。(a) は影成分の和に対する次数の性質であり、$u,v\in(\jmath)$ なら積 $uv$ の次数は $\ell(u)+\ell(v)$ 以上なので (c) が従う。(d) は $\Ima(1+z)=\Ima(z)$ による。(e) について、$B$ は標数 $2$ の Boolean 環なので、$u=\sum_{k=1}^n a_k\jmath^k$ に対して $u^2=\sum_{k=1}^n a_k\jmath^{2k}$ である。$u=0$ なら両辺の影は零である。$u\neq0$ とし $k=\ell(z)$ とおけば、最初の非零次数 $k$ は $2k\leq n$ なら $2k$ に移り、$2k>n$ なら全ての項が商で消える。
 \end{proof}
 
 (d) は特に重要である。否定は影の長さを保存する。
@@ -685,7 +680,7 @@ $$\Ima(z) = (a_1, a_2, \ldots, a_n) \in B^n$$
 として表される。この場合、$\ell(z)$ は非零成分の最低位として定義される。
 
 高次拡張には、少なくとも次の二点を検討する必要がある。
-\begin{enumerate}[label=(\Allo.\arabic*)]
+\begin{enumerate}[label=(A\arabic*)]
 \item \textbf{測度の複雑化}：$\Ima(z)$ が単一の係数ではなくベクトルになり、測度としての明快さを失う。
 \item \textbf{他力性の判定の曖昧化}：$\jmath^2=0$ と $\jmath^2=\jmath$ の対比が $n\geq 2$ では不明確になる。
 \end{enumerate}
@@ -706,7 +701,7 @@ $$
 $$
 A_N:=B[\jmath]/(\jmath^{N+1})
 $$
-とおき、$\rho_N:R\to A_N$ を $B$ 上で恒等、$t\mapsto1+\jmath$ と定める。$1+\jmath$ は可逆なので $\rho_N$ は well-defined な環準同型である。商写像 $q_N:A_N\to B$（$\jmath\mapsto0$）は $q_N\circ\rho_N=a$ を満たす。従って $\rho_N$ は増強射 $a$ の持ち上げである。
+とおき、$\rho_N:R\to A_N$ を $B$ 上で恒等、$t\mapsto1+\jmath$ と定める。$1+\jmath$ は可逆なので $\rho_N$ は well-defined な環準同型である。増強射 $\operatorname{aug}_N:A_N\to B$（$\jmath\mapsto0$）は $\operatorname{aug}_N\circ\rho_N=a$ を満たす。従って $\rho_N$ は増強射 $a$ の持ち上げである。
 
 \begin{proposition}[平方零持ち上げが記録するパリティ]\label{prop:step-parity}
 $N=1$ とする。任意の $n\in\mathbb Z$ について
@@ -783,7 +778,7 @@ $$
 \end{table}
 
 表 \ref{tab:hewitt-compare} は、両者を異なる機能を担う枠組みとして比較するものである。
-\begin{enumerate}[label=(\Allo.\arabic*)]
+\begin{enumerate}[label=(A\arabic*)]
 \item \textbf{強型層（Hewitt）}：矛盾が体系全体を trivial 化しないよう、型付けで隔離。
 \item \textbf{計器層（AlloBool）}：隔離された矛盾の残響を $\Ima(z)$ として測定。
 \end{enumerate}
@@ -815,7 +810,7 @@ $\jmath^2=0$ と $\jmath^2=\jmath$ を同時に満たせば $\jmath=0$。
 ここで $\Nat_{>0}:=\{1,2,\ldots\}$ とする。
 
 \begin{definition}[コラッツの三層]\label{def:collatz-layers}
-\begin{enumerate}[label=(\Allo.\arabic*)]
+\begin{enumerate}[label=(A\arabic*)]
 \item \textbf{定義による被覆（決定性）}：$\Col:\Nat_{>0}\to\Nat_{>0}$ は全域計算可能関数。
       任意の $N$ に対し軌道 $\Col^k(N)$ は全ステップで一意に決定される。
       ここに欠落はない——\textbf{被覆は最初から完了している}。
@@ -884,7 +879,7 @@ Tao の結果\cite{tao}は、コラッツ写像の軌道に関する密度的な
 \section{結論と将来課題}\label{sec:conclusion}
 % ===========================================================================
 
-本稿では、平方零拡大に基づく AlloBool の基本的な代数構造を整理し、冪等元の回復と影成分の性質を記述した。さらに、この設定で冪零根基が $M$ と一致し、被約化が商として基底 $B$ を回復することを示した。冪等元の一意持ち上げは、冪零核をもつ一般の可換環拡大にも成り立つ。とくに標数 $2$ の Boolean 商をもつ冪零拡大は $\mathbb{F}_2$-代数として分裂するが、$\mathbb{Z}/4\to\mathbb{Z}/2$ は $\mathbb{Z}$-代数の非分裂拡大であり、これと区別される。平方零持ち上げの導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造を与えた。また、冪零持ち上げにおける影の長さが、条件の下で指数の $2$-進付値と一致することを示した。これらの環論的結果は、AlloCategory から tangent category への左随伴の作業仮説とは別のものである。反射子性には忘却関手の充満忠実性など、追加の条件が必要である。加えて、$\Ext^1_B(B,I)$ による判定が本設定では自明化することを確認し、加群拡大と環拡大の非分裂性を区別した。プローブ出力については、平方零拡大への持ち上げが導分条件を要すること、および部分定義域が未応答を別途管理することを明示した。指数の符号化は影の長さや停止時間との意味論的対応を示すものではない。コラッツ軌道および密度的評価との対応も、今後形式化を要する解釈上の提案として位置づけた。
+本稿では、平方零拡大に基づく AlloBool の基本的な代数構造を整理し、冪等元の回復と影成分の性質を記述した。さらに、この設定で冪零根基が $M$ と一致し、被約化が商として基底 $B$ を回復することを示した。冪等元の一意持ち上げは、冪零核をもつ一般の可換環拡大にも成り立つ。とくに標数 $2$ の Boolean 商をもつ冪零拡大は $\mathbb{F}_2$-代数として分裂するが、$\mathbb{Z}/4\to\mathbb{Z}/2$ は $\mathbb{Z}$-代数の非分裂拡大であり、これと区別される。平方零持ち上げの導分空間を Kähler 微分で表し、Boolean 環の包含に沿う相対モナド構造を与えた。また、冪零持ち上げにおける影の長さが、条件の下で $2^{v_2(n)}$ に一致することを示した。これらの環論的結果は、AlloCategory から tangent category への左随伴の作業仮説とは別のものである。反射子性には忘却関手の充満忠実性など、追加の条件が必要である。加えて、$\Ext^1_B(B,I)$ による判定が本設定では自明化することを確認し、加群拡大と環拡大の非分裂性を区別した。プローブ出力については、平方零拡大への持ち上げが導分条件を要すること、および部分定義域が未応答を別途管理することを明示した。指数の符号化は影の長さや停止時間との意味論的対応を示すものではない。コラッツ軌道および密度的評価との対応も、今後形式化を要する解釈上の提案として位置づけた。
 
 初期草稿では、各初期値に対する有限計算、全軌道の決定性、および全称命題に対する一様な保証が十分に区別されていなかった。本稿では、これらを別個の論点として整理した。また、反射子性を追加で仮定した場合の冪等的な自力化は、過程情報の保存を重視する枠組みと緊張関係を持ちうる。この点は解消済みの結論ではなく、理論構成上の課題として残される。
 
@@ -941,7 +936,7 @@ $p$ が素数なので、$p$ の冪の $1$ でない約数はすべて $p$ を�
 \emph{Introduction to Commutative Algebra}, Addison-Wesley, 1969.
 
 \bibitem{CC2014} R. Cockett, G. Cruttwell,
-\emph{Tangent Categories}, Theory and Applications of Categories, Vol. 29, No. 12, pp. 347--425, 2014.
+\emph{Differential structure, tangent structure, and SDG}, Applied Categorical Structures \textbf{22} (2014), pp. 331--417.
 
 \bibitem{hewitt0812} C. Hewitt,
 \emph{Formalizing common sense reasoning for scalable inconsistency-robust information integration using Direct Logic reasoning and the Actor Model},
